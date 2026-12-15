@@ -1,0 +1,186 @@
+// Shared by Full (layout-grid-viewer.less) and Lite (src/lite/lite.less).
+// Edit here so both editions keep the same design system.
+/* ===== Fonts: Inter + IBM Plex Sans KR (Hangul) + JetBrains Mono ===== */
+@import (css) url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+// Palette switch: Full uses the default (indigo) colors. An edition that sets
+// `@lgv-palette: graphite;` after importing this file gets the Graphite colors
+// (palette-graphite.less) on the same selectors, and the default color values
+// are left out of its CSS entirely.
+@import "palette-graphite.less";
+@lgv-palette: indigo;
+@lgv-danger-dark: #F06A58;
+@lgv-danger-light: #B9382A;
+// Edition switch: `lite` leaves out CSS for Full-only UI (see measure.less).
+@lgv-edition: full;
+
+.lgv-tokens-status-dark() {
+    --lgv-success: #2FB171;
+    --lgv-danger: @lgv-danger-dark;
+    --lgv-danger-bg: rgba(240,106,88,0.14);
+    --lgv-danger-bg-hover: rgba(240,106,88,0.22);
+    --lgv-danger-border: rgba(240,106,88,0.38);
+    --lgv-danger-border-hover: rgba(240,106,88,0.55);
+    --lgv-warning: #D99A22;
+}
+.lgv-tokens-status-light() {
+    --lgv-success: #0B7D4A;
+    --lgv-danger: @lgv-danger-light;
+    --lgv-danger-bg: rgba(185,56,42,0.1);
+    --lgv-danger-bg-hover: rgba(185,56,42,0.16);
+    --lgv-danger-border: rgba(185,56,42,0.28);
+    --lgv-danger-border-hover: rgba(185,56,42,0.42);
+    --lgv-warning: #8A6200;
+}
+.lgv-tokens-shape() {
+    --lgv-radius-xs: 4px;
+    --lgv-radius-sm: 6px;
+    --lgv-radius-md: 8px;
+    --lgv-radius-lg: 11px;
+    --lgv-radius-xl: 14px;
+    --lgv-radius-pill: 999px;
+    --lgv-font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+    --lgv-font-sans: 'Inter', 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+
+// Lite keeps only the tokens its UI reads (danger, not success/warning/invert…).
+.lgv-tokens-graphite-full-dark() when (@lgv-edition = full) {
+    .lgv-palette-graphite-dark-extra();
+    .lgv-tokens-status-dark();
+    --lgv-card-shadow: none;
+}
+.lgv-tokens-graphite-full-dark() when (default()) {
+    --lgv-danger: @lgv-danger-dark;
+}
+.lgv-tokens-graphite-full-light() when (@lgv-edition = full) {
+    .lgv-palette-graphite-light-extra();
+    .lgv-tokens-status-light();
+    --lgv-card-shadow: none;
+}
+.lgv-tokens-graphite-full-light() when (default()) {
+    --lgv-danger: @lgv-danger-light;
+}
+
+.lgv-tokens-dark() when (@lgv-palette = graphite) {
+    .lgv-palette-graphite-dark();
+    .lgv-tokens-graphite-full-dark();
+    .lgv-tokens-shape();
+}
+.lgv-tokens-dark() when (default()) {
+    --lgv-bg-panel: #0B0D12;
+    --lgv-bg-btn: #151922;
+    --lgv-bg-btn-hover: #1D222D;
+    --lgv-bg-hover: rgba(255,255,255,0.08);
+    --lgv-bg-active: rgba(255,255,255,0.13);
+    --lgv-border-light: #1F2430;
+    --lgv-border: #262B36;
+    --lgv-border-strong: #343B4A;
+    --lgv-border-hover: rgba(255,255,255,0.34);
+    --lgv-border-focus: rgba(255,255,255,0.52);
+    --lgv-text-main: #F3F5F8;
+    --lgv-text-title: #FFFFFF;
+    --lgv-text-muted: #C5CCD8;
+    --lgv-text-dim: #96A0B0;
+    --lgv-text-faint: #8A94A6;
+    --lgv-accent: #6E79E8;
+    --lgv-accent-hover: #8D95FF;
+    --lgv-accent-text: #A3AAFF;
+    --lgv-accent-fg: #fff;
+    --lgv-accent-bg: rgba(110,121,232,0.2);
+    --lgv-accent-bg-hover: rgba(110,121,232,0.3);
+    --lgv-accent-border: rgba(110,121,232,0.32);
+    --lgv-scroll-thumb: rgba(255,255,255,0.24);
+    --lgv-divider: rgba(255,255,255,0.12);
+    --lgv-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 18px 54px rgba(0,0,0,0.62), 0 0 0 1px rgba(255,255,255,0.08);
+    --lgv-input-bg: #0F1218;
+    --lgv-input-bg-focus: #151922;
+    --lgv-switch-bg: rgba(255,255,255,0.18);
+    --lgv-bg-settings: #0F1218;
+    --lgv-invert-surface: #F8FAFC;
+    --lgv-invert-fg: #07080C;
+    --lgv-invert-fg-dim: rgba(7,8,12,0.72);
+    .lgv-tokens-status-dark();
+
+    /* Shape + surface tokens */
+    --lgv-surface-sunken: #0F1218;
+    --lgv-surface-raised: #151922;
+    --lgv-card-shadow: none;
+    --lgv-card-shadow-open: 0 4px 14px rgba(0,0,0,0.35);
+    .lgv-tokens-shape();
+}
+
+.lgv-tokens-light() when (@lgv-palette = graphite) {
+    .lgv-palette-graphite-light();
+    .lgv-tokens-graphite-full-light();
+}
+.lgv-tokens-light() when (default()) {
+    --lgv-bg-panel: #FFFFFF;
+    --lgv-bg-btn: #F1F4F8;
+    --lgv-bg-btn-hover: #E7ECF3;
+    --lgv-bg-hover: rgba(7,8,12,0.06);
+    --lgv-bg-active: rgba(7,8,12,0.1);
+    --lgv-border-light: #E3E7EE;
+    --lgv-border: #D3D9E3;
+    --lgv-border-strong: #B5BFCE;
+    --lgv-border-hover: rgba(7,8,12,0.36);
+    --lgv-border-focus: rgba(7,8,12,0.58);
+    --lgv-text-main: #11151C;
+    --lgv-text-title: #05070A;
+    --lgv-text-muted: #3A4352;
+    --lgv-text-dim: #5D6778;
+    --lgv-text-faint: #5D6778;
+    --lgv-accent: #4F5BD5;
+    --lgv-accent-hover: #3340B8;
+    --lgv-accent-text: #3340B8;
+    --lgv-accent-fg: #fff;
+    --lgv-accent-bg: rgba(79,91,213,0.12);
+    --lgv-accent-bg-hover: rgba(79,91,213,0.2);
+    --lgv-accent-border: rgba(79,91,213,0.25);
+    --lgv-scroll-thumb: rgba(7,8,12,0.24);
+    --lgv-divider: #E3E7EE;
+    --lgv-shadow: 0 1px 2px rgba(17,21,28,0.08), 0 18px 44px rgba(17,21,28,0.16);
+    --lgv-input-bg: #F1F4F8;
+    --lgv-input-bg-focus: #FFFFFF;
+    --lgv-switch-bg: rgba(7,8,12,0.2);
+    --lgv-bg-settings: #F6F7F9;
+    --lgv-invert-surface: #07080C;
+    --lgv-invert-fg: #ffffff;
+    --lgv-invert-fg-dim: rgba(255,255,255,0.72);
+    .lgv-tokens-status-light();
+
+    /* Shape + surface tokens */
+    --lgv-surface-sunken: #F6F7F9;
+    --lgv-surface-raised: #FFFFFF;
+    --lgv-card-shadow: none;
+    --lgv-card-shadow-open: 0 4px 14px rgba(17,21,28,0.06);
+}
+
+:host(.lgv) .lgv-root, .lgv-root, :root, .lgv-theme-dark {
+    .lgv-tokens-dark();
+}
+
+:host(.lgv) .lgv-theme-light, .lgv-theme-light {
+    .lgv-tokens-light();
+}
+
+/* Grid overlay */
+            .layout-grid-container {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                pointer-events: none;
+                z-index: 9999;
+                display: flex;
+                justify-content: center;
+                overflow: hidden;
+            }
+            .layout-grid {
+                height: 100%;
+                width: 100%;
+            }
+            .layout-grid.centered {
+                margin-left: auto;
+                margin-right: auto;
+            }

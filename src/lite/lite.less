@@ -1,0 +1,1014 @@
+// Lite edition styles. Tokens and Measure styles are shared with Full; this file
+// draws the two Lite views: the panel and the dock + sheet, plus the Figma-style scrub fields.
+@import "../styles/tokens.less";
+@import "../styles/measure.less";
+@import "../styles/spacing.less";
+
+// Lite uses the Graphite palette: tokens.less emits it in place of the default
+// colors, so the unused default values never reach the bundle.
+@lgv-palette: graphite;
+@lgv-edition: lite;
+
+@lite-gap: 12px;
+@mono: var(--lgv-font-mono);
+
+.lgv-lite-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// ===== Shared shell =====
+
+.lgv-lite-launcher,
+.lgv-lite-panel,
+.lgv-lite-dock,
+.lgv-lite-sheet,
+.lgv-lite-more-menu {
+    position: fixed;
+    z-index: 100001;
+    box-sizing: border-box;
+    font-family: var(--lgv-font-sans);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--lgv-text-main);
+    -webkit-font-smoothing: antialiased;
+
+    &[hidden] { display: none !important; }
+    *, *::before, *::after { box-sizing: border-box; }
+    button { font: inherit; color: inherit; }
+    :focus-visible {
+        outline: 2px solid var(--lgv-accent);
+        outline-offset: 2px;
+    }
+}
+
+.lgv-lite-launcher,
+.lgv-lite-panel {
+    &[data-position="bottom-right"] { right: 16px; bottom: 16px; }
+    &[data-position="bottom-left"] { left: 16px; bottom: 16px; }
+    &[data-position="top-right"] { right: 16px; top: 16px; }
+    &[data-position="top-left"] { left: 16px; top: 16px; }
+}
+
+.lgv-lite-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    color: var(--lgv-text-title);
+    font-size: 13px;
+    white-space: nowrap;
+
+    strong { font-weight: 600; letter-spacing: 0.01em; }
+    svg { width: 16px; height: 16px; }
+}
+
+.lgv-lite-logo-accent { fill: var(--lgv-accent); }
+
+// Edition mark: small faint text right after "LGV", no pill.
+.lgv-lite-badge {
+    margin-left: -2px;
+    color: var(--lgv-text-faint);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+}
+
+.lgv-lite-spacer { flex: 1; }
+
+.lgv-lite-divider {
+    width: 1px;
+    height: 20px;
+    flex: none;
+    background: var(--lgv-border);
+}
+
+.lgv-lite-mono {
+    color: var(--lgv-text-muted);
+    font-family: @mono;
+    font-size: 11px;
+    white-space: nowrap;
+
+    &.is-accent { color: var(--lgv-accent-text); }
+}
+
+.lgv-lite-ib {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lgv-radius-md);
+    background: transparent;
+    color: var(--lgv-text-dim);
+    cursor: pointer;
+
+    &:hover { background: var(--lgv-bg-hover); color: var(--lgv-text-title); }
+    &.is-on { background: var(--lgv-accent-bg); color: var(--lgv-accent-text); }
+    svg { width: 16px; height: 16px; }
+}
+
+.lgv-lite-link {
+    padding: 4px 6px;
+    border: 0;
+    border-radius: var(--lgv-radius-sm);
+    background: transparent;
+    color: var(--lgv-text-dim);
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover { background: var(--lgv-bg-hover); color: var(--lgv-danger); }
+}
+
+.lgv-lite-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--lgv-accent-text);
+}
+
+.lgv-lite-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--lgv-text-faint);
+    font-size: 10.5px;
+    cursor: help;
+
+    svg { width: 13px; height: 13px; }
+}
+
+.lgv-lite-footer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px @lite-gap;
+    border-top: 1px solid var(--lgv-border-light);
+}
+
+.lgv-lite-options {
+    flex: none;
+    margin-inline-start: auto;
+
+    summary {
+        cursor: pointer;
+    }
+
+    > div {
+        position: absolute;
+        inset: auto 6px 100%;
+        padding: 4px 8px;
+        border: 1px solid var(--lgv-border-strong);
+        border-radius: var(--lgv-radius-md);
+        background: var(--lgv-bg-panel);
+
+        label {
+            display: block;
+            padding: 4px 0;
+            cursor: pointer;
+        }
+
+        input {
+            margin: 0 6px 0 0;
+            accent-color: var(--lgv-accent);
+            vertical-align: middle;
+        }
+    }
+}
+
+.lgv-lite-saved {
+    color: var(--lgv-text-faint);
+    font-size: 10.5px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lgv-lite-empty {
+    padding: 16px 8px;
+    color: var(--lgv-text-dim);
+    text-align: center;
+}
+
+.lgv-lite-note {
+    margin: 0;
+    color: var(--lgv-text-dim);
+    font-size: 11px;
+}
+
+// ===== Launcher (collapsed) =====
+
+// The pill is a group: the open button fills it, the eye toggle sits at the end.
+.lgv-lite-launcher {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 3px 0 0;
+    border: 1px solid var(--lgv-border-strong);
+    border-radius: var(--lgv-radius-pill);
+    background: var(--lgv-bg-btn);
+    box-shadow: var(--lgv-shadow);
+
+    .lgv-lite-divider { height: 16px; background: var(--lgv-border-strong); }
+}
+
+.lgv-lite-launcher .lgv-lite-launcher-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 8px 0 12px;
+    border: 0;
+    border-radius: var(--lgv-radius-pill);
+    background: transparent;
+    cursor: pointer;
+
+    &:hover { background: var(--lgv-bg-btn-hover); }
+}
+
+.lgv-lite-launcher .lgv-lite-launcher-eye {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--lgv-radius-pill);
+
+    &.is-on { background: transparent; color: var(--lgv-text-muted); }
+    &:hover { background: var(--lgv-bg-hover); color: var(--lgv-text-title); }
+    svg { width: 15px; height: 15px; }
+}
+
+.lgv-lite-launcher.is-hidden-grids .lgv-lite-brand { color: var(--lgv-text-dim); }
+// Collapsed launcher stays compact: no LITE badge.
+.lgv-lite-launcher .lgv-lite-badge { display: none; }
+
+// Dock view: the same launcher, centred like the dock it reopens.
+.lgv-lite-launcher.is-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+
+    &[data-position^="bottom"] { bottom: 16px; }
+    &[data-position^="top"] { top: 16px; bottom: auto; }
+}
+
+.lgv-lite-launcher-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--lgv-text-dim);
+    font-family: @mono;
+    font-size: 11px;
+
+    svg { width: 14px; height: 14px; }
+}
+
+// ===== Panel view =====
+
+.lgv-lite-panel {
+    display: flex;
+    flex-direction: column;
+    width: 272px;
+    max-width: calc(100vw - 32px);
+    max-height: min(600px, calc(100vh - 32px));
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-xl);
+    background: var(--lgv-bg-panel);
+    box-shadow: var(--lgv-shadow);
+    overflow: hidden;
+}
+
+.lgv-lite-header {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 44px;
+    flex: none;
+    padding: 0 6px 0 @lite-gap;
+    border-bottom: 1px solid var(--lgv-border-light);
+}
+
+.lgv-lite-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px @lite-gap;
+    border-bottom: 1px solid var(--lgv-accent-border);
+    background: var(--lgv-accent-bg);
+    color: var(--lgv-accent-text);
+    font-size: 11px;
+
+    kbd { font-family: @mono; font-size: 10.5px; }
+}
+
+.lgv-lite-bp-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 8px @lite-gap;
+    border-bottom: 1px solid var(--lgv-border-light);
+}
+
+.lgv-lite-seg {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--lgv-border-light);
+    border-radius: var(--lgv-radius-md);
+    background: var(--lgv-surface-sunken);
+}
+
+.lgv-lite-seg-btn {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--lgv-radius-sm);
+    background: transparent;
+    color: var(--lgv-text-dim);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { color: var(--lgv-text-title); }
+    &.is-on {
+        background: var(--lgv-bg-btn-hover);
+        color: var(--lgv-text-title);
+        box-shadow: 0 0 0 1px var(--lgv-border-strong);
+    }
+}
+
+// Scoped to the panel so it outranks the shell's `button { font: inherit }`.
+.lgv-lite-panel .lgv-lite-auto {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--lgv-radius-sm);
+    background: transparent;
+    color: var(--lgv-text-faint);
+    font-family: @mono;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+
+    &::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    &:hover {
+        color: var(--lgv-text-title);
+    }
+
+    &.is-on {
+        color: var(--lgv-accent-text);
+    }
+
+    // On: a green power light that slowly breathes.
+    &.is-on::before {
+        background: #22C55E;
+        box-shadow: 0 0 4px 1px rgba(34, 197, 94, 0.55);
+        animation: lgv-lite-power 2.4s ease-in-out infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+}
+
+@keyframes lgv-lite-power {
+    50% {
+        opacity: 0.35;
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    }
+}
+
+.lgv-lite-list {
+    flex: 1;
+    min-height: 0;
+    padding: 6px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--lgv-scroll-thumb) transparent;
+}
+
+.lgv-lite-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 6px 4px;
+    color: var(--lgv-text-faint);
+    font-size: 10.5px;
+    font-weight: 600;
+
+    &:first-child { padding-top: 2px; }
+}
+
+.lgv-lite-rule {
+    max-width: 150px;
+    padding: 1px 6px;
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-pill);
+    color: var(--lgv-text-faint);
+    font-family: @mono;
+    font-size: 10px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lgv-lite-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 6px 2px 6px;
+    border-radius: var(--lgv-radius-md);
+
+    &:hover { background: var(--lgv-bg-hover); }
+    &.is-open { background: var(--lgv-surface-raised); box-shadow: inset 0 0 0 1px var(--lgv-border-strong); }
+    &.is-off .lgv-lite-name,
+    &.is-off .lgv-lite-meta { color: var(--lgv-text-faint); }
+}
+
+// The color swatch is the on/off checkbox.
+.lgv-lite-check {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+
+    &::before {
+        content: '';
+        grid-area: 1 / 1;
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background: var(--lgv-lite-swatch);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+    }
+    svg { grid-area: 1 / 1; position: relative; width: 10px; height: 10px; }
+    &[aria-checked="false"] {
+        &::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--lgv-lite-swatch); }
+        svg { visibility: hidden; }
+    }
+}
+
+.lgv-lite-row-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: var(--lgv-radius-sm);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lgv-lite-name {
+    max-width: 100%;
+    color: var(--lgv-text-title);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lgv-lite-meta {
+    max-width: 100%;
+    color: var(--lgv-text-dim);
+    font-family: @mono;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lgv-lite-key {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    flex: none;
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-xs);
+    color: var(--lgv-text-faint);
+    font-family: @mono;
+    font-size: 10px;
+
+    &:empty { visibility: hidden; }
+}
+
+// ===== Grid editor (both views) =====
+
+.lgv-lite-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 4px 2px 8px;
+    padding: 10px;
+    border: 1px solid var(--lgv-border-light);
+    border-radius: var(--lgv-radius-md);
+    background: var(--lgv-surface-sunken);
+}
+
+.lgv-lite-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.lgv-lite-color-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: 6px;
+}
+
+.lgv-lite-swatch-btn {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--lgv-radius-sm);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+
+    &:focus-within { outline: 2px solid var(--lgv-accent); outline-offset: 2px; }
+}
+
+.lgv-lite-color-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.lgv-lite-hex {
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-sm);
+    background: var(--lgv-input-bg);
+    color: var(--lgv-text-title);
+    font-family: @mono;
+    font-size: 11.5px;
+    text-transform: uppercase;
+
+    &:hover { border-color: var(--lgv-border-strong); }
+    &:focus { border-color: var(--lgv-border-focus); background: var(--lgv-input-bg-focus); outline: none; }
+}
+
+// Figma-style number field: label and unit are drag handles.
+.lgv-scrub {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 28px;
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-sm);
+    background: var(--lgv-input-bg);
+    color: var(--lgv-text-dim);
+    transition: border-color 0.12s;
+
+    &:hover { border-color: var(--lgv-border-strong); }
+    &:focus-within { border-color: var(--lgv-border-focus); background: var(--lgv-input-bg-focus); }
+    &.is-scrubbing { border-color: var(--lgv-accent-border); }
+}
+
+.lgv-scrub-label,
+.lgv-scrub-unit {
+    flex: none;
+    font-size: 10.5px;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
+
+    &:hover { color: var(--lgv-text-title); }
+    .is-scrubbing & { color: var(--lgv-accent-text); }
+}
+
+.lgv-scrub-label {
+    padding: 0 2px 0 7px;
+    max-width: 46%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lgv-scrub-unit {
+    padding: 0 7px 0 2px;
+    font-family: @mono;
+}
+
+.lgv-scrub-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--lgv-text-title);
+    font-family: @mono;
+    font-size: 12px;
+    text-align: right;
+
+    &:focus { outline: none; }
+    // No unit after it: match the unit's 7px inset from the right edge.
+    &:last-child { padding-right: 7px; }
+}
+
+// A column padding written as a CSS expression in the config: shown, not edited.
+.lgv-scrub-readonly .lgv-scrub-input {
+    height: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// ===== Dock view: dock + sheet =====
+
+.lgv-lite-dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 46px;
+    max-width: calc(100vw - 32px);
+    padding: 0 6px 0 @lite-gap;
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-lg);
+    background: var(--lgv-bg-panel);
+    box-shadow: var(--lgv-shadow);
+    left: 50%;
+    transform: translateX(-50%);
+
+    &[data-position^="bottom"] { bottom: 16px; }
+    &[data-position^="top"] { top: 16px; }
+    &.is-measuring { border-color: var(--lgv-accent-border); }
+}
+
+.lgv-lite-dock-bp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    flex: none;
+    padding: 0 10px;
+    border: 1px solid var(--lgv-border-strong);
+    border-radius: var(--lgv-radius-md);
+    background: var(--lgv-bg-btn);
+    color: var(--lgv-text-muted);
+    font-family: @mono;
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { border-color: var(--lgv-border-hover); color: var(--lgv-text-title); }
+}
+
+.lgv-lite-dock-bp-span { color: var(--lgv-text-faint); }
+
+.lgv-lite-auto-tag {
+    color: var(--lgv-accent-text);
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+}
+
+.lgv-lite-chips {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.lgv-lite-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    flex: none;
+    padding: 0 10px 0 6px;
+    border: 1px solid transparent;
+    border-radius: var(--lgv-radius-md);
+    background: transparent;
+    color: var(--lgv-text-faint);
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover { background: var(--lgv-bg-hover); }
+    // The chip strip scrolls (overflow clips outside outlines): draw the ring inside.
+    &:focus-visible { outline-offset: -2px; }
+    &.is-on {
+        border-color: var(--lgv-border-strong);
+        background: var(--lgv-bg-btn);
+        color: var(--lgv-text-title);
+    }
+}
+
+.lgv-lite-chip-key {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1.5px var(--lgv-lite-swatch);
+    color: var(--lgv-text-dim);
+    font-family: @mono;
+    font-size: 10px;
+    font-weight: 600;
+
+    .is-on & { background: var(--lgv-lite-swatch); box-shadow: none; color: #fff; }
+}
+
+.lgv-lite-chip-page {
+    padding: 0 5px;
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-pill);
+    color: var(--lgv-text-faint);
+    font-size: 9.5px;
+}
+
+.lgv-lite-dock-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--lgv-accent-text);
+    white-space: nowrap;
+}
+
+.lgv-lite-sheet {
+    display: flex;
+    flex-direction: column;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-xl);
+    background: var(--lgv-bg-panel);
+    box-shadow: var(--lgv-shadow);
+    overflow: hidden;
+    left: 50%;
+    transform: translateX(-50%);
+
+    &[data-position^="bottom"] { bottom: calc(26px + var(--lgv-lite-dock-h, 46px)); }
+    &[data-position^="top"] { top: calc(26px + var(--lgv-lite-dock-h, 46px)); }
+    .lgv-lite-editor { margin: 0 @lite-gap @lite-gap; }
+}
+
+.lgv-lite-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 6px;
+    border-bottom: 1px solid var(--lgv-border-light);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.lgv-lite-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1 0 auto;
+    max-width: 50%;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--lgv-radius-md);
+    background: transparent;
+    color: var(--lgv-text-dim);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover { color: var(--lgv-text-title); }
+    &.is-on { background: var(--lgv-bg-btn); color: var(--lgv-text-title); box-shadow: inset 0 0 0 1px var(--lgv-border-strong); }
+}
+
+.lgv-lite-tab-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 2px;
+    background: var(--lgv-lite-swatch);
+}
+
+.lgv-lite-tab-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lgv-lite-sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px @lite-gap 8px 6px;
+
+    .lgv-lite-name { flex: none; max-width: 45%; }
+    .lgv-lite-meta { flex: 1; text-align: right; }
+}
+
+// ===== More menu (phone-width dock) =====
+
+.lgv-lite-dock-more { display: none; }
+
+.lgv-lite-more-menu {
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    padding: 4px;
+    border: 1px solid var(--lgv-border);
+    border-radius: var(--lgv-radius-lg);
+    background: var(--lgv-bg-panel);
+    box-shadow: var(--lgv-shadow);
+    right: 12px;
+
+    &[data-position^="bottom"] { bottom: calc(26px + var(--lgv-lite-dock-h, 46px)); }
+    &[data-position^="top"] { top: calc(26px + var(--lgv-lite-dock-h, 46px)); }
+}
+
+.lgv-lite-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--lgv-radius-md);
+    background: transparent;
+    color: var(--lgv-text-main);
+    text-align: left;
+    cursor: pointer;
+
+    svg { width: 16px; height: 16px; color: var(--lgv-text-dim); }
+    &:hover { background: var(--lgv-bg-hover); }
+    &.is-on svg { color: var(--lgv-accent-text); }
+}
+
+// Not enough width (LitePanel fitDock): chips keep only their key and colour
+// (name in the tooltip); if that still overflows, the strip drags with a grab cursor.
+.lgv-lite-dock.is-compact {
+    .lgv-lite-badge,
+    .lgv-lite-dock-bp-span,
+    .lgv-lite-chip-name,
+    .lgv-lite-chip-page {
+        display: none;
+    }
+
+    .lgv-lite-chip {
+        padding: 0 6px;
+    }
+}
+
+.lgv-lite-chips.is-draggable {
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-x;
+
+    .lgv-lite-chip {
+        cursor: grab;
+    }
+
+    &.is-dragging,
+    &.is-dragging .lgv-lite-chip {
+        cursor: grabbing;
+    }
+}
+
+// Phone width: one row — brand, breakpoint name, number
+// chips, Measure and a More menu for the rest.
+@media (max-width: 640px) {
+    .lgv-lite-dock {
+        left: 12px;
+        right: 12px;
+        max-width: none;
+        padding: 0 4px 0 10px;
+        gap: 4px;
+        transform: none;
+
+        > .lgv-lite-divider { display: none; }
+        .lgv-lite-brand svg,
+        .lgv-lite-dock-bp-span,
+        .lgv-lite-auto-tag { display: none; }
+        .lgv-lite-dock-bp { padding: 0 8px; }
+        .lgv-lite-dock-extra { display: none; }
+        .lgv-lite-dock-more { display: inline-grid; }
+    }
+    .lgv-lite-chips { flex: 1; }
+    .lgv-lite-chip { padding: 0 6px; }
+    .lgv-lite-chip-name,
+    .lgv-lite-chip-page { display: none; }
+    .lgv-lite-sheet {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        transform: none;
+    }
+}
+
+// ===== Open grid card =====
+// The selected row and its editor read as one card: raised header, sunken body.
+
+.lgv-lite-card {
+    margin: 2px 0 6px;
+    border: 1px solid var(--lgv-border-strong);
+    border-radius: 10px;
+    background: var(--lgv-surface-raised);
+    box-shadow: var(--lgv-card-shadow-open);
+    overflow: hidden;
+
+    .lgv-lite-row,
+    .lgv-lite-row:hover,
+    .lgv-lite-row.is-open { background: transparent; box-shadow: none; border-radius: 0; }
+    .lgv-lite-row { padding: 4px 4px 4px 6px; }
+    .lgv-lite-meta { color: var(--lgv-text-faint); font-family: var(--lgv-font-sans); }
+    .lgv-lite-editor {
+        margin: 0;
+        padding: 10px 8px 8px;
+        border: 0;
+        border-top: 1px solid var(--lgv-border);
+        border-radius: 0;
+    }
+}
+
+.lgv-lite-collapse {
+    width: 26px;
+    height: 26px;
+    margin-left: 4px;
+    background: var(--lgv-bg-btn-hover);
+    color: var(--lgv-text-muted);
+
+    svg { width: 12px; height: 12px; transform: rotate(180deg); }
+}
+
+.lgv-lite-hint {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--lgv-text-faint);
+    font-size: 10.5px;
+
+    kbd {
+        padding: 0 4px;
+        border: 1px solid var(--lgv-border-strong);
+        border-radius: var(--lgv-radius-xs);
+        color: var(--lgv-text-muted);
+        font-family: var(--lgv-font-mono);
+        font-size: 10px;
+    }
+}
+
+@media (min-width: 641px) {
+    .lgv-lite-more-menu { display: none !important; }
+}
+
+// Measure inspector clears the dock (LitePanel sets the offsets while it shows).
+.lgv-measure-info-panel {
+    bottom: var(--lgv-lite-mip-bottom, 20px);
+
+    &.lgv-mip-top {
+        top: var(--lgv-lite-mip-top, 20px);
+    }
+}

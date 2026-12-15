@@ -1,0 +1,65 @@
+// Spacing view overlay (src/features/SpacingInspector.js). Uses the Measure
+// color so both inspection modes read as one family.
+.lgv-spacing-root {
+    position: fixed;
+    inset: 0;
+    // Above the grid (9999) and Measure (10003), below the viewer panels (100000+).
+    z-index: 10005;
+    pointer-events: none;
+    font-family: var(--lgv-font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--lgv-measure, var(--lgv-accent));
+
+    > div {
+        position: absolute;
+        box-sizing: border-box;
+    }
+
+    > span {
+        position: absolute;
+        padding: 2px 4px;
+        border-radius: 3px;
+        background: var(--lgv-bg-panel);
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+    }
+}
+
+.lgv-sp-box {
+    border: 1px solid currentColor;
+}
+
+.lgv-sp-pad {
+    background-color: var(--lgv-measure-fill, rgba(59, 91, 219, 0.08));
+    background-image: repeating-linear-gradient(-45deg, var(--lgv-measure-border, rgba(59, 91, 219, 0.4)) 0 1px, transparent 1px 6px);
+}
+
+.lgv-sp-child {
+    border: 1px dashed var(--lgv-measure-border, rgba(59, 91, 219, 0.4));
+}
+
+.lgv-sp-gap {
+    background: currentColor;
+}
+
+.lgv-spacing-root > .lgv-sp-size {
+    background: var(--lgv-measure, var(--lgv-accent));
+    color: var(--lgv-measure-fg, #fff);
+
+    &.is-child {
+        transform: translate(-50%, -100%);
+        border-radius: 3px 3px 0 0;
+        opacity: 0.9;
+    }
+}
+
+.lgv-spacing-root > .is-radius {
+    transform: translate(-100%, -100%);
+}
+
+// Pinned: the element outline thickens so the locked state is visible.
+.lgv-spacing-root.is-pinned > .lgv-sp-box {
+    border-width: 2px;
+}

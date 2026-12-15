@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Layout Grid Viewer Lite</title>
+    <style>
+        :root { --gutter: 20px; --gap: 20px; }
+        @media (max-width: 809px) { :root { --gutter: 25px; --gap: 25px; } }
+        html, body { margin: 0; }
+        body {
+            font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+            color: #111;
+            background: #fff;
+        }
+        header, main, footer { padding-inline: var(--gutter); }
+        header { padding-block: 24px 40px; }
+        h1 { margin: 0 0 8px; font-size: 28px; font-weight: 600; }
+        p { margin: 0; color: #555; max-width: 640px; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 48px var(--gap);
+        }
+        @media (max-width: 809px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .card-media { aspect-ratio: 4 / 3; background: #e9ecef; }
+        .card h2 { margin: 10px 0 0; font-size: 14px; font-weight: 500; }
+        .card span { color: #868e96; font-size: 13px; }
+        footer { padding-block: 64px 32px; color: #868e96; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Layout Grid Viewer Lite</h1>
+        <p>그리드 표시, 간이 패널, 화면 폭에 따른 브레이크포인트 자동 전환, 측정만 담은 Lite 데모입니다. G 패널 · H 그리드 · M 측정 · 1–9 그리드 토글.</p>
+    </header>
+    <main>
+        <section class="cards" aria-label="샘플 카드">
+            <article class="card"><div class="card-media"></div><h2>Project One</h2><span>2026</span></article>
+            <article class="card"><div class="card-media"></div><h2>Project Two</h2><span>2026</span></article>
+            <article class="card"><div class="card-media"></div><h2>Project Three</h2><span>2025</span></article>
+            <article class="card"><div class="card-media"></div><h2>Project Four</h2><span>2025</span></article>
+            <article class="card"><div class="card-media"></div><h2>Project Five</h2><span>2024</span></article>
+            <article class="card"><div class="card-media"></div><h2>Project Six</h2><span>2024</span></article>
+            <article class="card"><div class="card-media"></div><h2>Project Seven</h2><span>2024</span></article>
+            <article class="card"><div class="card-media"></div><h2>Project Eight</h2><span>2023</span></article>
+        </section>
+    </main>
+    <footer>© Layout Grid Viewer</footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const desktop = [
+                { label: '4 Columns', type: 'columns', count: 4, margin: 20, gutter: 20, color: '#E5484D', opacity: 0.12 },
+                { label: 'Baseline 8', type: 'rows', count: 'auto', height: 8, gutter: 0, color: '#10B981', opacity: 0.06, enabled: false }
+            ];
+            const mobile = [
+                { label: '2 Columns', type: 'columns', count: 2, margin: 25, gutter: 25, color: '#E5484D', opacity: 0.12 }
+            ];
+            window.viewer = new LayoutGridViewer('body', {
+                locale: 'system',
+                theme: 'system',
+                panelPosition: 'bottom-right',
+                panelExpanded: true,
+                grids: desktop,
+                breakpoints: {
+                    mobile: { label: 'Mobile', width: 390, minWidth: 0, grids: mobile },
+                    desktop: { label: 'Desktop', width: 1440, minWidth: 810, grids: desktop }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

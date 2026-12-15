@@ -1,0 +1,98 @@
+// Graphite palette: neutral grays with a white/black accent (no blue tint).
+// Mixins only (no CSS output). tokens.less emits them in place of the default
+// colors when `@lgv-palette: graphite;` (Lite). Full keeps the default palette.
+//
+// Measure marks sit on page content, so they use a vivid magenta (white text
+// 4.55:1) instead of the neutral accent, which vanishes on light pages. It is
+// set once with the dark (root) tokens; light mode inherits the same values.
+.lgv-palette-graphite-measure() {
+    --lgv-measure: #E5007A;
+    --lgv-measure-fg: #FFFFFF;
+    --lgv-measure-fill: rgba(229,0,122,0.08);
+    --lgv-measure-border: rgba(229,0,122,0.45);
+}
+
+.lgv-palette-graphite-dark() {
+    --lgv-bg-panel: #111111;
+    --lgv-bg-btn: #1A1A1A;
+    --lgv-bg-btn-hover: #262626;
+    --lgv-bg-hover: rgba(255,255,255,0.08);
+    --lgv-bg-active: rgba(255,255,255,0.13);
+    --lgv-border-light: #222222;
+    --lgv-border: #2B2B2B;
+    --lgv-border-strong: #3D3D3D;
+    --lgv-border-hover: rgba(255,255,255,0.34);
+    --lgv-border-focus: rgba(255,255,255,0.55);
+    --lgv-text-main: #EDEDED;
+    --lgv-text-title: #FFFFFF;
+    --lgv-text-muted: #C4C4C4;
+    --lgv-text-dim: #9C9C9C;
+    --lgv-text-faint: #8F8F8F;
+    --lgv-accent: #EDEDED;
+    --lgv-accent-hover: #FFFFFF;
+    --lgv-accent-text: #FFFFFF;
+    --lgv-accent-fg: #111111;
+    --lgv-accent-bg: rgba(255,255,255,0.13);
+    --lgv-accent-bg-hover: rgba(255,255,255,0.2);
+    --lgv-accent-border: rgba(255,255,255,0.28);
+    --lgv-scroll-thumb: rgba(255,255,255,0.24);
+    --lgv-shadow: 0 1px 2px rgba(0,0,0,0.5), 0 18px 48px rgba(0,0,0,0.38), 0 0 0 1px rgba(255,255,255,0.06);
+    --lgv-input-bg: #0C0C0C;
+    --lgv-input-bg-focus: #1A1A1A;
+    --lgv-bg-settings: #0C0C0C;
+    --lgv-surface-sunken: #0C0C0C;
+    --lgv-surface-raised: #1A1A1A;
+    --lgv-card-shadow-open: 0 4px 14px rgba(0,0,0,0.35);
+    .lgv-palette-graphite-measure();
+}
+
+// Tokens only Full UI uses (Lite leaves them out, see tokens.less).
+.lgv-palette-graphite-dark-extra() {
+    --lgv-divider: rgba(255,255,255,0.12);
+    --lgv-switch-bg: rgba(255,255,255,0.18);
+    --lgv-invert-surface: #F5F5F5;
+    --lgv-invert-fg: #0A0A0A;
+    --lgv-invert-fg-dim: rgba(10,10,10,0.72);
+}
+
+.lgv-palette-graphite-light() {
+    --lgv-bg-panel: #FFFFFF;
+    --lgv-bg-btn: #F2F2F2;
+    --lgv-bg-btn-hover: #EBEBEB;
+    --lgv-bg-hover: rgba(0,0,0,0.06);
+    --lgv-bg-active: rgba(0,0,0,0.1);
+    --lgv-border-light: #E8E8E8;
+    --lgv-border: #D9D9D9;
+    --lgv-border-strong: #BDBDBD;
+    --lgv-border-hover: rgba(0,0,0,0.36);
+    --lgv-border-focus: rgba(0,0,0,0.6);
+    --lgv-text-main: #171717;
+    --lgv-text-title: #0A0A0A;
+    --lgv-text-muted: #404040;
+    --lgv-text-dim: #616161;
+    --lgv-text-faint: #616161;
+    --lgv-accent: #171717;
+    --lgv-accent-hover: #000000;
+    --lgv-accent-text: #171717;
+    --lgv-accent-fg: #FFFFFF;
+    --lgv-accent-bg: rgba(0,0,0,0.07);
+    --lgv-accent-bg-hover: rgba(0,0,0,0.12);
+    --lgv-accent-border: rgba(0,0,0,0.22);
+    --lgv-scroll-thumb: rgba(0,0,0,0.24);
+    --lgv-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 18px 44px rgba(0,0,0,0.14);
+    --lgv-input-bg: #F2F2F2;
+    --lgv-input-bg-focus: #FFFFFF;
+    --lgv-bg-settings: #F5F5F5;
+    --lgv-surface-sunken: #F5F5F5;
+    --lgv-surface-raised: #FFFFFF;
+    --lgv-card-shadow-open: 0 4px 14px rgba(0,0,0,0.06);
+}
+
+// Tokens only Full UI uses (Lite leaves them out, see tokens.less).
+.lgv-palette-graphite-light-extra() {
+    --lgv-divider: #E8E8E8;
+    --lgv-switch-bg: rgba(0,0,0,0.2);
+    --lgv-invert-surface: #0A0A0A;
+    --lgv-invert-fg: #FFFFFF;
+    --lgv-invert-fg-dim: rgba(255,255,255,0.72);
+}

@@ -1,0 +1,413 @@
+// Shared by Full (layout-grid-viewer.less) and Lite (src/lite/lite.less).
+// Edit here so both editions keep the same design system.
+            /* Measure mode tooltip */
+            .lgv-measure-tooltip {
+                position: fixed;
+                background: var(--lgv-bg-panel);
+                border: 1px solid var(--lgv-border-strong);
+                color: var(--lgv-text-main);
+                font-family: 'SF Mono', 'Fira Code', monospace;
+                font-size: 11px;
+                padding: 5px 9px;
+                border-radius: 6px;
+                pointer-events: none;
+                z-index: 100002;
+                white-space: nowrap;
+                line-height: 1.5;
+            }
+            .lgv-measure-dim-badge {
+                display: inline-block;
+                background: var(--lgv-accent-bg);
+                border: 1px solid var(--lgv-accent-bg-hover);
+                border-radius: 4px;
+                padding: 2px 6px;
+                font-size: 10px;
+                color: var(--lgv-accent-text);
+                font-family: 'SF Mono', 'Fira Code', monospace;
+                margin-top: 2px;
+            }
+            .lgv-measure-pin-close {
+                position: absolute;
+                top: 4px;
+                right: 4px;
+                background: var(--lgv-measure, var(--lgv-accent));
+                color: var(--lgv-measure-fg, var(--lgv-accent-fg, #fff));
+                font-size: 9px;
+                padding: 2px 6px;
+                border-radius: 3px;
+                border: none;
+                cursor: pointer;
+                pointer-events: auto;
+                line-height: 1.4;
+                z-index: 1;
+                &:hover { background: var(--lgv-accent-hover); }
+            }
+
+            /* M2: Measure info panel */
+            .lgv-measure-info-panel {
+                position: fixed;
+                bottom: 20px;
+                top: auto;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--lgv-bg-panel);
+                border: 1px solid var(--lgv-border);
+                border-radius: 8px;
+                padding: 8px 12px;
+                z-index: 100002;
+                pointer-events: none;
+                font-family: 'SF Mono', 'Fira Code', monospace;
+                font-size: 11px;
+                color: var(--lgv-text-main);
+                min-width: 200px;
+                box-shadow: var(--lgv-shadow);
+                backdrop-filter: blur(8px);
+                transition: bottom 0.25s ease, top 0.25s ease, opacity 0.2s ease;
+                pointer-events: auto;
+                cursor: default;
+            }
+            // Full only: docked Measure tab, its empty state, favorites. Lite never renders these.
+            & when (@lgv-edition = full) {
+            .lgv-measure-info-panel.lgv-measure-info-panel-docked {
+                position: static;
+                left: auto;
+                top: auto;
+                bottom: auto;
+                transform: none;
+                min-width: 0;
+                width: 100%;
+                box-sizing: border-box;
+                max-height: none;
+                border-radius: 8px;
+                padding: 8px 10px;
+                display: flex;
+                flex-direction: column;
+            }
+            .lgv-measure-info-panel.lgv-measure-info-panel-docked.lgv-measure-info-panel-empty {
+                background: transparent;
+                border-color: transparent;
+                box-shadow: none;
+                backdrop-filter: none;
+                padding: 0;
+            }
+            .lgv-measure-info-panel.lgv-measure-info-panel-docked .lgv-mip-content {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+            }
+            .lgv-measure-info-panel.lgv-mip-top {
+                bottom: auto;
+                top: 20px;
+            }
+            // Full only: docked Measure tab, its empty state, favorites. Lite never renders these.
+            & when (@lgv-edition = full) {
+            .lgv-measure-info-panel.lgv-measure-info-panel-docked.lgv-mip-top {
+                top: auto;
+                bottom: auto;
+            }
+            }
+            .lgv-measure-info-panel.lgv-mip-dragging {
+                transition: none;
+                cursor: grabbing;
+                user-select: none;
+            }
+            .lgv-mip-move-btn {
+                position: absolute;
+                top: 6px;
+                right: 8px;
+                width: 18px;
+                height: 18px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: grab;
+                color: var(--lgv-text-dim);
+                border-radius: 3px;
+                transition: color 0.15s, background 0.15s;
+                flex-shrink: 0;
+                z-index: 1;
+                touch-action: none;
+            }
+            .lgv-mip-move-btn:hover {
+                color: var(--lgv-text-title);
+                background: var(--lgv-bg-active);
+            }
+            .lgv-mip-move-btn:active {
+                cursor: grabbing;
+            }
+            .lgv-mip-move-btn svg {
+                width: 12px;
+                height: 12px;
+            }
+            .lgv-mip-section-hdr {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 5px;
+            }
+            .lgv-mip-section-lbl {
+                font-size: 9px;
+                text-transform: uppercase;
+                letter-spacing: 0;
+                color: var(--lgv-text-dim);
+            }
+            .lgv-mip-inline-copy {
+                display: inline-flex;
+                align-items: center;
+                box-sizing: border-box;
+                min-height: 18px;
+                position: relative;
+                z-index: 20;
+                font-size: 9px;
+                color: var(--lgv-text-faint);
+                cursor: pointer;
+                padding: 1px 5px;
+                border-radius: 3px;
+                border: 1px solid var(--lgv-border-strong);
+                transition: color 0.15s, background 0.15s, border-color 0.15s;
+                user-select: none;
+                letter-spacing: 0;
+            }
+            .lgv-mip-inline-copy:hover {
+                color: var(--lgv-text-title);
+                background: var(--lgv-bg-hover);
+                border-color: var(--lgv-border-hover);
+            }
+            .lgv-mip-inline-copy.lgv-mip-copy-ok {
+                color: rgba(80,200,120,0.9);
+                border-color: rgba(80,200,120,0.3);
+            }
+            // Full only: docked Measure tab, its empty state, favorites. Lite never renders these.
+            & when (@lgv-edition = full) {
+            .lgv-mip-inline-copy.lgv-mip-inline-copy-favorite {
+                color: var(--lgv-accent-text);
+                border-color: rgba(176, 0, 176, 0.45);
+                background: rgba(176, 0, 176, 0.08);
+            }
+            }
+            .lgv-header-btn:focus-visible,
+            .lgv-header-close:focus-visible,
+            .lgv-tab:focus-visible,
+            .lgv-position-btn:focus-visible,
+            .lgv-mip-inline-copy:focus-visible,
+            .lgv-mip-empty-cta:focus-visible {
+                outline: 1px solid var(--lgv-border-focus);
+                outline-offset: 1px;
+            }
+            // Full only: docked Measure tab, its empty state, favorites. Lite never renders these.
+            & when (@lgv-edition = full) {
+            .lgv-mip-inline-actions {
+                display: inline-flex;
+                align-items: center;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 4px;
+                max-width: 70%;
+            }
+            }
+            .lgv-measure-info-panel .lgv-mip-selector {
+                padding-right: 22px;
+            }
+            .lgv-mip-selector {
+                color: var(--lgv-accent-text);
+                font-size: 10px;
+                margin-bottom: 6px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                max-width: 220px;
+            }
+            // Full only: docked Measure tab, its empty state, favorites. Lite never renders these.
+            & when (@lgv-edition = full) {
+            .lgv-measure-info-panel.lgv-measure-info-panel-docked .lgv-mip-selector {
+                max-width: 100%;
+            }
+            }
+            .lgv-mip-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+                gap: 4px 8px;
+                margin-bottom: 6px;
+            }
+            .lgv-mip-cell {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .lgv-mip-lbl {
+                font-size: 9px;
+                color: var(--lgv-text-faint);
+                text-transform: uppercase;
+                letter-spacing: 0;
+            }
+            .lgv-mip-val {
+                font-size: 12px;
+                color: var(--lgv-text-main);
+                font-weight: 500;
+            }
+            .lgv-mip-hint {
+                margin-top: 8px;
+                padding-top: 8px;
+                border-top: 1px solid var(--lgv-bg-hover);
+                font-size: 9px;
+                color: var(--lgv-text-faint);
+                text-align: center;
+                font-family: inherit;
+                letter-spacing: 0;
+            }
+            // Full only: docked Measure tab, its empty state, favorites. Lite never renders these.
+            & when (@lgv-edition = full) {
+            .lgv-mip-empty {
+                font-size: 10px;
+                color: var(--lgv-text-faint);
+                text-align: center;
+                padding: 12px 6px;
+                line-height: 1.5;
+            }
+            .lgv-mip-empty-state {
+                flex: 1;
+                min-height: 200px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .lgv-mip-empty-cta {
+                width: 100%;
+                min-height: 92px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid var(--lgv-border);
+                border-radius: 10px;
+                background: var(--lgv-bg-settings);
+                color: var(--lgv-text-main);
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 1.45;
+                letter-spacing: 0;
+                padding: 14px 12px;
+                cursor: pointer;
+                transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+                text-align: center;
+                white-space: normal;
+            }
+            .lgv-mip-empty-cta:hover {
+                border-color: var(--lgv-border-focus);
+                color: var(--lgv-text-title);
+                background: var(--lgv-bg-hover);
+            }
+            .lgv-mip-empty-ready {
+                width: 100%;
+                min-height: 92px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-sizing: border-box;
+                border: 1px solid var(--lgv-accent-border);
+                border-radius: 10px;
+                background: var(--lgv-accent-bg);
+                color: var(--lgv-accent-text);
+                font-size: 12px;
+                font-weight: 600;
+                line-height: 1.45;
+                padding: 14px 12px;
+                text-align: center;
+            }
+            .lgv-panel.lgv-panel-narrow .lgv-mip-empty-cta {
+                min-height: 76px;
+                font-size: 12px;
+                padding: 12px 10px;
+            }
+            .lgv-panel.lgv-panel-narrow .lgv-mip-empty-ready {
+                min-height: 76px;
+                font-size: 12px;
+                padding: 12px 10px;
+            }
+            }
+
+            .lgv-mip-sep {
+                height: 1px;
+                background: var(--lgv-bg-hover);
+                margin: 6px 0;
+            }
+            .lgv-mip-text-section {
+                display: grid;
+                grid-template-columns: auto 1fr auto 1fr;
+                gap: 3px 10px;
+                margin-bottom: 6px;
+                align-items: baseline;
+            }
+            .lgv-mip-text-full {
+                grid-column: 1 / -1;
+                display: grid;
+                grid-template-columns: auto 1fr;
+                gap: 3px 10px;
+                align-items: baseline;
+            }
+            .lgv-mip-lbl-t {
+                font-size: 9px;
+                color: var(--lgv-text-faint);
+                text-transform: uppercase;
+                letter-spacing: 0;
+                white-space: nowrap;
+            }
+            .lgv-mip-val-t {
+                font-size: 11px;
+                color: var(--lgv-text-main);
+                font-weight: 500;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            // Full only: docked Measure tab, its empty state, favorites. Lite never renders these.
+            & when (@lgv-edition = full) {
+            .lgv-mip-val-t.lgv-mip-val-t-multi {
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+            }
+            }
+            .lgv-mip-color-dot {
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                border: 1px solid var(--lgv-border-hover);
+                margin-right: 4px;
+                flex-shrink: 0;
+                vertical-align: middle;
+            }
+
+            /* ===== Box Model Overlay ===== */
+            .lgv-bm-margin,
+            .lgv-bm-padding,
+            .lgv-bm-content {
+                position: absolute;
+                box-sizing: border-box;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .lgv-bm-margin {
+                background: rgba(246, 178, 107, 0.35);
+            }
+            .lgv-bm-padding {
+                background: rgba(125, 206, 160, 0.35);
+            }
+            .lgv-bm-content {
+                background: rgba(100, 181, 246, 0.2);
+            }
+            .lgv-bm-margin > span,
+            .lgv-bm-padding > span {
+                font-size: 9px;
+                font-family: 'SF Mono', 'Fira Code', monospace;
+                color: rgba(255,255,255,0.9);
+                background: rgba(0,0,0,0.5);
+                padding: 1px 4px;
+                border-radius: 2px;
+                pointer-events: none;
+                white-space: nowrap;
+                line-height: 1;
+            }
+

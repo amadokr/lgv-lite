@@ -1,0 +1,56 @@
+{
+  "name": "layout-grid-viewer-lite",
+  "version": "0.8.22",
+  "description": "Layout grid overlay and element measuring for web pages in development.",
+  "main": "dist/lite/layout-grid-viewer.lite.min.js",
+  "browser": "dist/lite/layout-grid-viewer.lite.min.js",
+  "types": "types/lite.d.ts",
+  "files": [
+    "dist/lite/layout-grid-viewer.lite.min.js",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/clean_dist.js && webpack --mode production",
+    "dev": "webpack serve --mode development",
+    "test": "npm run build && npm run test:run",
+    "test:run": "node test/run_lite_tests.js",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "layout",
+    "grid",
+    "css-grid",
+    "overlay",
+    "measure",
+    "devtools",
+    "breakpoints"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amadokr/lgv-lite.git"
+  },
+  "homepage": "https://github.com/amadokr/lgv-lite#readme",
+  "bugs": {
+    "url": "https://github.com/amadokr/lgv-lite/issues"
+  },
+  "author": "Amado Studio",
+  "license": "ISC",
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "css-loader": "^7.1.4",
+    "html-webpack-plugin": "^5.5.3",
+    "less": "^4.5.1",
+    "less-loader": "^12.3.1",
+    "playwright": "^1.62.1",
+    "pngjs": "^7.0.0",
+    "style-loader": "^4.0.0",
+    "webpack": "^5.109.2",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^6.0.0"
+  }
+}
