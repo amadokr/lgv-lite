@@ -260,6 +260,10 @@ async function run() {
         await checkViewportGaps();
         const displayOptions = page.locator('.lgv-lite-panel .lgv-lite-options');
         await displayOptions.locator('summary').click();
+        const aboutLink = displayOptions.getByRole('link', { name: '소개 페이지 ↗' });
+        assert(await aboutLink.isVisible(), 'Display options should show the project page link');
+        assert(await aboutLink.evaluate(a => a.href === 'https://amadokr.github.io/lgv-lite/' && a.target === '_blank' && a.rel === 'noopener'),
+            'The project page link should open the project page in a new tab with rel="noopener"');
         const gapsOption = displayOptions.getByRole('checkbox', { name: '화면 상하 여백' });
         await gapsOption.uncheck();
         await page.mouse.move(cardCenter.x, cardCenter.y);
@@ -704,6 +708,10 @@ async function run() {
                 && tab.getAttribute('tabindex') === '0';
         });
         assert(sheetA11y, 'Sheet tabs should control a labelled tabpanel with a roving tabindex');
+        await dockPage.click('.lgv-lite-sheet .lgv-lite-options summary');
+        assert(await dockPage.locator('.lgv-lite-sheet .lgv-lite-options a[href="https://amadokr.github.io/lgv-lite/"]').isVisible(),
+            'The dock edit sheet should show the project page link in its display options');
+        await dockPage.click('.lgv-lite-sheet .lgv-lite-options summary');
         // A colour typed in the sheet shows on its tab right away (no rebuild).
         await dockPage.fill('.lgv-lite-sheet .lgv-lite-hex', '00AA55');
         await dockPage.press('.lgv-lite-sheet .lgv-lite-hex', 'Enter');

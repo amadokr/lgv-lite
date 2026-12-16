@@ -538,6 +538,7 @@ export const EN_STRINGS = {
     liteDisplayOptions: 'Display options',
     litePositionLabels: 'Guide labels',
     liteViewportGaps: 'Viewport top and bottom gaps',
+    liteProjectPage: 'Project page',
     liteShortcutList: 'G panel · H grids · M measure · I spacing · 1–9 toggle grid · Esc stop measuring/spacing · drag a label or unit to change a value (Shift ×10)',
     liteColorHex: 'Color hex',
     liteBreakpointCycle: 'Each press picks the next breakpoint; after the last one, Auto.',

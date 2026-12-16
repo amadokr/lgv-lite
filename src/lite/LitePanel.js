@@ -319,6 +319,7 @@ export function createLitePanel(app) {
         };
         addOption('guideLabels', t('litePositionLabels'));
         if (app.measureTool) addOption('viewportGaps', t('liteViewportGaps'));
+        controls.append(el('a', 'lgv-lite-about', { href: 'https://amadokr.github.io/lgv-lite/', target: '_blank', rel: 'noopener', text: `${t('liteProjectPage')} ↗` }));
         details.append(el('summary', '', { text: t('liteDisplayOptions') }), controls);
         footer.append(leading, details, resetButton());
         return footer;

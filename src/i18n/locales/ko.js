@@ -527,6 +527,7 @@ export const KO_STRINGS = {
     liteDisplayOptions: '표시 옵션',
     litePositionLabels: '기준선 라벨',
     liteViewportGaps: '화면 상하 여백',
+    liteProjectPage: '소개 페이지',
     liteShortcutList: 'G 패널 · H 그리드 · M 측정 · I 수치 보기 · 1–9 그리드 토글 · Esc 측정·수치 보기 종료 · 라벨이나 단위를 좌우로 끌어 값 변경 (Shift ×10)',
     liteColorHex: '색상 HEX',
     liteBreakpointCycle: '누를 때마다 다음 브레이크포인트로 바뀌고, 마지막 다음은 자동입니다.',
