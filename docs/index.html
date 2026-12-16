@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Layout Grid Viewer Lite overlays a responsive grid on your page to check alignment, size and spacing.">
+<meta name="theme-color" content="#fafafa">
+<title>LGV lite | Amado Studio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="lgv-lite.js" defer></script>
+<script src="page.js" defer></script>
+</head>
+<body id="top">
+<header class="mast wrap">
+  <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Layout Grid Viewer <b>lite</b></span></a>
+  <nav class="nav" aria-label="Page" data-ko-label="페이지 메뉴">
+    <a href="#features" data-ko="기능">Features</a>
+    <a href="#start" data-ko="시작하기">Get started</a>
+    <a href="#keys" data-ko="단축키">Shortcuts</a>
+    <a class="btn ghost pill" href="#download" data-ko="ZIP 다운로드">Download ZIP</a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero g" aria-labelledby="title">
+    <div class="hero-copy">
+      <h1 id="title"><span data-ko="레이아웃을 확인하세요.">Check layouts</span> <span data-ko="지금 이 화면에서.">in the browser.</span></h1>
+      <p class="intro" data-ko="웹페이지 위에 반응형 그리드를 띄워 정렬과 크기, 간격을 확인하세요. 스크립트 한 줄이면 됩니다.">Overlay a responsive grid on a web page to check alignment, size, and spacing. One script tag is all it takes.</p>
+      <div class="actions">
+        <a class="btn dark" href="layout-grid-viewer-lite.zip"><span data-ko="ZIP 다운로드">Download ZIP</span> <small>43 KB</small></a>
+        <button class="btn ghost" type="button" id="try" aria-keyshortcuts="G"><span data-ko="이 화면에서 켜 보기">Try it on this page</span> <kbd aria-hidden="true">G</kbd></button>
+      </div>
+    </div>
+    <p class="sr" id="status" role="status"></p>
+  </section>
+
+  <section class="block g" id="features" aria-labelledby="features-title">
+    <h2 id="features-title" data-ko="확인에 필요한 것만 담았습니다.">Only what you need to check a layout.</h2>
+    <div class="cards g">
+      <article class="card">
+        <div class="art art-cols" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h3 data-ko="그리드 겹쳐 보기">Grid overlays</h3>
+        <p data-ko="열·행 그리드의 개수, 마진, 간격, 높이, 색, 불투명도를 패널에서 바로 고칩니다. 숫자는 끌어서도 바꿉니다.">Edit column and row count, margin, gutter, height, color, and opacity right in the panel. Drag a number to change it.</p>
+      </article>
+      <article class="card">
+        <div class="art art-bps" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3 data-ko="브레이크포인트 자동 전환">Automatic breakpoints</h3>
+        <p data-ko="창 폭이 바뀌면 그 폭에 맞는 그리드로 넘어갑니다. 편집한 값은 브레이크포인트마다 따로 기억합니다.">Resize the window and the matching grid takes over. Your edits are saved per breakpoint.</p>
+      </article>
+      <article class="card">
+        <div class="art art-measure" aria-hidden="true"><div><span>320 × 128</span></div></div>
+        <h3 data-ko="측정과 수치 보기">Measure and inspect</h3>
+        <p data-ko="요소의 크기·타이포·박스 모델을 재고, 수치 보기로 패딩과 자식 사이 간격을 한 번에 봅니다.">Measure size, type, and box model, then see padding and the gaps between children at once.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block g split" id="start" aria-labelledby="start-title">
+    <div>
+      <h2 id="start-title" data-ko="파일 하나, 두 줄이면 시작합니다.">One file. Two lines to start.</h2>
+      <ul class="facts">
+        <li><span data-ko="번들">Bundle</span><span data-ko="단일 JS 파일 · 약 142 KiB">Single JS file · about 142 KiB</span></li>
+        <li><span data-ko="연결">Setup</span><span data-ko="계정·API 없이 브라우저에서 동작">Runs in the browser, no account or API</span></li>
+        <li><span data-ko="화면">Interface</span><span data-ko="영어·한국어 · 밝은·어두운 테마">English and Korean · light and dark</span></li>
+        <li><span data-ko="라이선스">License</span><span>ISC</span></li>
+      </ul>
+    </div>
+    <pre aria-label="Install code" data-ko-label="설치 코드"><code><span class="c" data-ko="&lt;!-- 1. CDN에서 불러오기 --&gt;">&lt;!-- 1. Load from the CDN --&gt;</span>
+<span class="p">&lt;</span><span class="t">script</span> <span class="a">defer</span>
+  <span class="a">src</span><span class="p">=</span><span class="s">"https://cdn.jsdelivr.net/gh/amadokr/lgv-lite@main/docs/lgv-lite.js"</span><span class="p">&gt;&lt;/</span><span class="t">script</span><span class="p">&gt;</span>
+<span class="c" data-ko="&lt;!-- 2. 그리드 띄우기 --&gt;">&lt;!-- 2. Show a grid --&gt;</span>
+<span class="p">&lt;</span><span class="t">script</span><span class="p">&gt;</span>
+  <span class="f">addEventListener</span>(<span class="s">'DOMContentLoaded'</span>, () <span class="k">=&gt;</span> {
+    <span class="k">new</span> <span class="f">LayoutGridViewer</span>(document.body, {
+      grids: [{
+        type: <span class="s">'columns'</span>,
+        count: <span class="n">12</span>,
+        margin: <span class="n">24</span>,
+        gutter: <span class="n">24</span>
+      }]
+    });
+  });
+<span class="p">&lt;/</span><span class="t">script</span><span class="p">&gt;</span></code></pre>
+  </section>
+
+  <section class="block g" id="keys" aria-labelledby="keys-title">
+    <div class="block-head">
+      <h2 id="keys-title" data-ko="손을 키보드에 둔 채로.">Keep your hands on the keyboard.</h2>
+      <p data-ko="한글 자판에서도 같은 자리에서 동작합니다.">Same keys on a Korean keyboard layout, too.</p>
+    </div>
+    <ul class="keys g">
+      <li><kbd>G</kbd><span data-ko="패널 열고 닫기">Open or close the panel</span></li>
+      <li><kbd>H</kbd><span data-ko="그리드 보이기·숨기기">Show or hide grids</span></li>
+      <li><kbd>M</kbd><span data-ko="측정 시작·종료">Start or stop measuring</span></li>
+      <li><kbd>I</kbd><span data-ko="수치 보기">Spacing inspector</span></li>
+      <li><kbd>P</kbd><span data-ko="측정값 고정">Pin a measurement</span></li>
+      <li><kbd>1–9</kbd><span data-ko="그리드 하나씩 켜고 끄기">Toggle one grid</span></li>
+      <li><kbd>Esc</kbd><span data-ko="측정·수치 보기 끝내기">Leave measure or inspector</span></li>
+    </ul>
+  </section>
+
+  <section class="band g" id="download" aria-labelledby="download-title">
+    <div>
+      <h2 id="download-title"><span data-ko="데모와 라이선스까지">Demo and licenses,</span> <span data-ko="ZIP 하나에.">all in one ZIP.</span></h2>
+      <a class="btn light" href="layout-grid-viewer-lite.zip"><span data-ko="ZIP 다운로드">Download ZIP</span> <small>v0.8.22 · 43 KB</small></a>
+    </div>
+    <ul class="zip">
+      <li><span>index.html</span><span data-ko="바로 열어 보는 데모">Ready-to-open demo</span></li>
+      <li><span>layout-grid-viewer.lite.min.js</span><span data-ko="도구 본체">The tool</span></li>
+      <li><span>LICENSE · THIRD_PARTY.md</span><span data-ko="라이선스 고지">License notices</span></li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap foot"><span>© 2026 Amado Studio</span><div><span>v0.8.22</span><a href="LICENSE.txt" data-ko="ISC 라이선스">ISC License</a><a href="fonts/OFL.txt" data-ko="폰트 라이선스">Font license</a><a id="lang" href="?lang=ko" hreflang="ko" lang="ko">한국어</a></div></footer>
+</body>
+</html>

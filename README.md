@@ -104,6 +104,8 @@ The tests use Playwright. Install the browsers once with `npx playwright install
 
 When the UI uses a new translation key, refresh the key list with `node scripts/collect_lite_string_keys.js --write`; the tests fail while it is out of date.
 
+The project page is in `docs/`: plain HTML, CSS and JavaScript, with the built bundle (`docs/lgv-lite.js`) and the demo ZIP next to it.
+
 ## License
 
 [ISC](LICENSE)
