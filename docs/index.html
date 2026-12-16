@@ -3,9 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Layout Grid Viewer Lite overlays a responsive grid on your page to check alignment, size and spacing.">
+<title data-ko="Layout Grid Viewer Lite: 브라우저에서 레이아웃 그리드와 측정">Layout Grid Viewer Lite: layout grids and measuring in the browser</title>
+<meta name="description" content="Layout Grid Viewer Lite draws a responsive layout grid over any web page and measures elements, so you can check alignment, size, and spacing without DevTools. One small script, open source." data-ko-content="Layout Grid Viewer Lite는 웹페이지 위에 반응형 레이아웃 그리드를 띄우고 요소를 측정해, 개발자 도구 없이 정렬과 크기, 간격을 확인하게 해 줍니다. 작은 스크립트 하나, 오픈소스.">
 <meta name="theme-color" content="#fafafa">
-<title>LGV lite | Amado Studio</title>
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://amadokr.github.io/lgv-lite/">
+<link rel="alternate" hreflang="en" href="https://amadokr.github.io/lgv-lite/">
+<link rel="alternate" hreflang="ko" href="https://amadokr.github.io/lgv-lite/?lang=ko">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Layout Grid Viewer Lite">
+<meta property="og:title" content="Layout Grid Viewer Lite">
+<meta property="og:description" content="A responsive layout grid and element measuring on any web page. One small script, no account, open source.">
+<meta property="og:url" content="https://amadokr.github.io/lgv-lite/">
+<meta property="og:image" content="https://amadokr.github.io/lgv-lite/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A web page with twelve blue column guides drawn over it and the Layout Grid Viewer Lite panel open in the corner.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
@@ -13,20 +29,21 @@
 <script src="page.js" defer></script>
 </head>
 <body id="top">
+<a class="skip" href="#main" data-ko="본문으로 건너뛰기">Skip to content</a>
 <header class="mast wrap">
   <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Layout Grid Viewer <b>lite</b></span></a>
   <nav class="nav" aria-label="Page" data-ko-label="페이지 메뉴">
     <a href="#features" data-ko="기능">Features</a>
     <a href="#start" data-ko="시작하기">Get started</a>
     <a href="#keys" data-ko="단축키">Shortcuts</a>
+    <a class="gh" href="https://github.com/amadokr/lgv-lite">GitHub</a>
     <a class="btn ghost pill" href="#download" data-ko="ZIP 다운로드">Download ZIP</a>
   </nav>
 </header>
-<main class="wrap">
-  <section class="hero g" aria-labelledby="title">
+<main class="wrap" id="main" tabindex="-1">  <section class="hero g" aria-labelledby="title">
     <div class="hero-copy">
       <h1 id="title"><span data-ko="레이아웃을 확인하세요.">Check layouts</span> <span data-ko="지금 이 화면에서.">in the browser.</span></h1>
-      <p class="intro" data-ko="웹페이지 위에 반응형 그리드를 띄워 정렬과 크기, 간격을 확인하세요. 스크립트 한 줄이면 됩니다.">Overlay a responsive grid on a web page to check alignment, size, and spacing. One script tag is all it takes.</p>
+      <p class="intro" data-ko="웹페이지 위에 반응형 그리드를 띄우고 요소를 재서 정렬과 크기, 간격을 확인하세요. 스크립트 파일 하나면 되고, 오픈소스입니다.">Overlay a responsive grid on a web page and measure elements to check alignment, size, and spacing. One script file, open source.</p>
       <div class="actions">
         <a class="btn dark" href="layout-grid-viewer-lite.zip"><span data-ko="ZIP 다운로드">Download ZIP</span> <small>43 KB</small></a>
         <button class="btn ghost" type="button" id="try" aria-keyshortcuts="G"><span data-ko="이 화면에서 켜 보기">Try it on this page</span> <kbd aria-hidden="true">G</kbd></button>
@@ -63,10 +80,10 @@
         <li><span data-ko="번들">Bundle</span><span data-ko="단일 JS 파일 · 약 142 KiB">Single JS file · about 142 KiB</span></li>
         <li><span data-ko="연결">Setup</span><span data-ko="계정·API 없이 브라우저에서 동작">Runs in the browser, no account or API</span></li>
         <li><span data-ko="화면">Interface</span><span data-ko="영어·한국어 · 밝은·어두운 테마">English and Korean · light and dark</span></li>
-        <li><span data-ko="라이선스">License</span><span>ISC</span></li>
+        <li><span data-ko="라이선스">License</span><span data-ko="MIT · GitHub에서 소스 공개">MIT · source on GitHub</span></li>
       </ul>
     </div>
-    <pre aria-label="Install code" data-ko-label="설치 코드"><code><span class="c" data-ko="&lt;!-- 1. CDN에서 불러오기 --&gt;">&lt;!-- 1. Load from the CDN --&gt;</span>
+    <pre role="region" tabindex="0" aria-label="Install code" data-ko-label="설치 코드"><code><span class="c" data-ko="&lt;!-- 1. CDN에서 불러오기 --&gt;">&lt;!-- 1. Load from the CDN --&gt;</span>
 <span class="p">&lt;</span><span class="t">script</span> <span class="a">defer</span>
   <span class="a">src</span><span class="p">=</span><span class="s">"https://cdn.jsdelivr.net/gh/amadokr/lgv-lite@main/docs/lgv-lite.js"</span><span class="p">&gt;&lt;/</span><span class="t">script</span><span class="p">&gt;</span>
 <span class="c" data-ko="&lt;!-- 2. 그리드 띄우기 --&gt;">&lt;!-- 2. Show a grid --&gt;</span>
@@ -112,6 +129,6 @@
     </ul>
   </section>
 </main>
-<footer class="wrap foot"><span>© 2026 Amado Studio</span><div><span>v0.8.22</span><a href="LICENSE.txt" data-ko="ISC 라이선스">ISC License</a><a href="fonts/OFL.txt" data-ko="폰트 라이선스">Font license</a><a id="lang" href="?lang=ko" hreflang="ko" lang="ko">한국어</a></div></footer>
+<footer class="wrap foot"><span>© 2026 Amado Studio</span><div><span>v0.8.22</span><a href="LICENSE.txt" data-ko="MIT 라이선스">MIT License</a><a href="fonts/OFL.txt" data-ko="폰트 라이선스">Font license</a><a href="https://github.com/amadokr/lgv-lite">GitHub</a><a id="lang" href="?lang=ko" hreflang="ko" lang="ko">한국어</a></div></footer>
 </body>
 </html>

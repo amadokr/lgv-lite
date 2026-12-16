@@ -1,6 +1,13 @@
 # Layout Grid Viewer Lite
 
-A small script that draws layout grids over any web page while you build it, and lets you measure elements without opening DevTools.
+Draw your design's column grid over the real page, switch it by breakpoint, and measure
+any element, all from one script tag. No extension, no account, no dependencies.
+
+[Project page](https://amadokr.github.io/lgv-lite/) · [Download ZIP](https://amadokr.github.io/lgv-lite/layout-grid-viewer-lite.zip) · MIT license
+
+![Columns drawn over a page, with the Lite panel open](docs/og.png)
+
+[![CI](https://github.com/amadokr/lgv-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/amadokr/lgv-lite/actions/workflows/ci.yml)
 
 - Column, row, line and safe-area grids, with margins, gutters, offsets, colour and opacity
 - Grids per breakpoint, switched automatically by viewport width
@@ -9,7 +16,7 @@ A small script that draws layout grids over any web page while you build it, and
 - Measure mode: size, typography, box model and distances of any element
 - Spacing view: padding, radius, child sizes and the gaps between children at once
 - A compact panel or a bottom dock, keyboard shortcuts, light and dark themes, English and Korean
-- One file with no runtime dependencies, about 140 KiB minified
+- One file with no runtime dependencies, about 142 KiB minified (about 39 KB gzipped)
 
 ## Install
 
@@ -106,6 +113,14 @@ When the UI uses a new translation key, refresh the key list with `node scripts/
 
 The project page is in `docs/`: plain HTML, CSS and JavaScript, with the built bundle (`docs/lgv-lite.js`) and the demo ZIP next to it.
 
+## Browser support
+
+Current Chrome, Edge, Firefox and Safari. CI runs the tests in Chromium, Firefox and WebKit.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks a change needs, [CHANGELOG.md](CHANGELOG.md) for what changed, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Releases follow [RELEASING.md](RELEASING.md).
+
 ## License
 
-[ISC](LICENSE)
+[MIT](LICENSE)

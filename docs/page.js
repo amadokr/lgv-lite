@@ -34,12 +34,14 @@
             return;
         }
         const grid = pageGrid();
+        // An open panel would cover most of a phone screen; it stays one tap away.
+        const narrow = matchMedia('(max-width: 720px)').matches;
         viewer = new LayoutGridViewer(document.body, {
             locale: lang,
             theme: 'light',
             view: 'panel',
             panelPosition: 'bottom-right',
-            panelExpanded: true,
+            panelExpanded: !narrow,
             autoBreakpoint: false,
             grids: [grid],
         });
@@ -53,13 +55,14 @@
         viewer.updateGrid(GRID_ID, { ...grid, enabled: true }, { save: false });
         columnCount = grid.count;
         viewer.setView('panel');
-        viewer.togglePanel(true);
+        viewer.togglePanel(!narrow);
     }
 
     if (lang === 'ko') {
         document.documentElement.lang = 'ko';
         texts.forEach((el) => { el.textContent = el.dataset.ko; });
         labels.forEach((el) => { el.setAttribute('aria-label', el.dataset.koLabel); });
+        document.querySelectorAll('[data-ko-content]').forEach((el) => { el.setAttribute('content', el.dataset.koContent); });
         const link = $('#lang');
         link.textContent = 'English';
         link.lang = 'en';

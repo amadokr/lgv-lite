@@ -98,6 +98,15 @@ async function settle(page) {
     await page.waitForTimeout(250);
 }
 
+// Auto switching runs after a resize debounce; wait for its result instead of a
+// fixed delay so slow CI machines do not fail.
+async function waitForBreakpoint(page, id) {
+    await page.waitForFunction(expected => window.viewer.getActiveBreakpoint()?.id === expected, id, { timeout: 5000 })
+        .catch(async () => {
+            throw new Error(`Expected ${id} breakpoint, got ${await page.evaluate(() => window.viewer.getActiveBreakpoint()?.id)}`);
+        });
+}
+
 async function run() {
     assert(fs.existsSync(LITE_ENTRY), 'dist/lite build missing — run npm run build:lite');
     const hasFull = fs.existsSync(PRO_ENTRY);
@@ -163,12 +172,10 @@ async function run() {
         assertColumns([card], [expectedColumns(1280, 4, 20, 20)[0]], 'card vs first column');
 
         await page.setViewportSize({ width: 400, height: 800 });
-        await page.waitForTimeout(400);
-        const mobileActive = await page.evaluate(() => viewer.getActiveBreakpoint().id);
-        assert(mobileActive === 'mobile', `Expected mobile at 400px, got ${mobileActive}`);
+        await waitForBreakpoint(page, 'mobile');
         assertColumns(await columnRects(page), expectedColumns(400, 2, 25, 25), 'mobile');
         await page.setViewportSize({ width: 1280, height: 800 });
-        await page.waitForTimeout(400);
+        await waitForBreakpoint(page, 'desktop');
 
         // 3. Panel editing persists into shared state and the active breakpoint.
         await page.click('.lgv-lite-row[data-grid-id="cols"] .lgv-lite-row-body');
@@ -853,6 +860,46 @@ async function run() {
         assert(startActive.active === 'desktop' && startActive.count !== 2, `activeBreakpointId option should start on desktop grids, got ${JSON.stringify(startActive)}`);
         await keys.close();
 
+        // 13. A second viewer on the same page replaces the first (a script that runs
+        //     again after a hot reload or an SPA navigation), and a held key toggles once.
+        const twice = await context.newPage();
+        twice.on('pageerror', error => errors.push(`twice: ${error.message}`));
+        pages.set('/twice', fixture('/dist/lite/layout-grid-viewer.lite.min.js', { locale: 'en', panelExpanded: true, view: 'panel', grids: DESKTOP }));
+        await twice.goto(`${origin}/twice`, { waitUntil: 'domcontentloaded' });
+        await twice.evaluate(() => localStorage.clear());
+        await twice.reload({ waitUntil: 'load' });
+        await settle(twice);
+        await twice.evaluate((grids) => {
+            window.firstViewer = viewer;
+            window.viewer = new LayoutGridViewer(document.body, { locale: 'en', panelExpanded: true, view: 'panel', grids });
+        }, DESKTOP);
+        await settle(twice);
+        const countUi = () => twice.evaluate(() => ({
+            panels: document.querySelectorAll('.lgv-lite-panel').length,
+            launchers: document.querySelectorAll('.lgv-lite-launcher').length,
+            grids: document.querySelectorAll('.layout-grid-container').length,
+            status: document.querySelectorAll('.lgv-lite-sr-only[role="status"]').length,
+            theme: document.documentElement.classList.contains('lgv-theme-light') || document.documentElement.classList.contains('lgv-theme-dark'),
+        }));
+        const afterSecond = await countUi();
+        assert(afterSecond.panels === 1 && afterSecond.launchers === 1 && afterSecond.grids === 1 && afterSecond.status === 1 && afterSecond.theme,
+            `A second viewer should replace the first, got ${JSON.stringify(afterSecond)}`);
+        await twice.keyboard.press('g');
+        assert(await twice.evaluate(() => viewer.options.panelExpanded === false && document.querySelector('.lgv-lite-panel').hidden),
+            'G should toggle the panel once after a second viewer was created');
+        await twice.evaluate(() => window.firstViewer.destroy());
+        const afterOldDestroy = await countUi();
+        assert(afterOldDestroy.panels === 1 && afterOldDestroy.grids === 1 && afterOldDestroy.theme,
+            `Destroying the replaced viewer again must not touch the new one, got ${JSON.stringify(afterOldDestroy)}`);
+        await twice.keyboard.down('h');
+        await twice.keyboard.down('h');
+        await twice.keyboard.down('h');
+        await twice.keyboard.up('h');
+        assert(await twice.evaluate(() => viewer.options.show === false), 'Holding H should hide the grids once, not flicker with key repeat');
+        await twice.keyboard.press('h');
+        assert(await twice.evaluate(() => viewer.options.show === true), 'A new H press should show the grids again');
+        await twice.close();
+
         // 10. Full reads the same config and switches with autoBreakpoint.
         if (hasFull) {
             const full = await context.newPage();
@@ -869,8 +916,7 @@ async function run() {
             assert(fullActive === 'mobile', `Full autoBreakpoint should pick mobile at 400px, got ${fullActive}`);
             assertColumns(await columnRects(full), expectedColumns(400, 2, 25, 25), 'full mobile');
             await full.setViewportSize({ width: 1280, height: 800 });
-            await full.waitForTimeout(500);
-            assert(await full.evaluate(() => viewer.getActiveBreakpoint().id) === 'desktop', 'Full should switch to desktop at 1280px');
+            await waitForBreakpoint(full, 'desktop');
             assertColumns(await columnRects(full), expectedColumns(1280, 4, 20, 20), 'full desktop');
             await full.close();
         }

@@ -454,7 +454,7 @@ pre {
 }
 
 pre .c {
-    color: #7e7e7e;
+    color: #8f8f8f;
     font-style: italic;
 }
 
@@ -596,6 +596,32 @@ pre .k {
     flex-wrap: wrap;
 }
 
+main:focus {
+    outline: none;
+}
+
+.skip {
+    position: absolute;
+    left: 16px;
+    top: -48px;
+    z-index: 10;
+    padding: 8px 14px;
+    border-radius: 100px;
+    background: #111;
+    color: #fff;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.skip:focus {
+    top: 12px;
+}
+
+pre:focus-visible {
+    outline: 2px solid #2544d8;
+    outline-offset: 4px;
+}
+
 .sr {
     position: absolute;
     clip-path: inset(50%);
@@ -610,8 +636,20 @@ pre .k {
         --cols: 4;
         --gut: 16px;
     }
-    .nav a:not(.pill) {
+    .nav {
+        gap: 16px;
+    }
+    /* The hero's download button is right below; the header keeps the source link. */
+    .nav a:not(.gh) {
         display: none;
+    }
+    .nav .gh {
+        min-height: 30px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 100px;
     }
     .hero {
         padding: 56px 0 64px;

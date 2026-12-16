@@ -23,6 +23,9 @@ const PANEL_POSITIONS = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
 // View modes: 'panel' = compact panel, 'dock' = bottom dock bar.
 export const LITE_VIEWS = Object.freeze(['panel', 'dock']);
 const VIEW_STORAGE_KEY = 'lgv-lite-view';
+// One viewer per page: a second one (script run again by hot reload or SPA
+// navigation) replaces it instead of doubling the panel and shortcuts.
+let currentViewer = null;
 export const LITE_FEATURES = Object.freeze({ measure: true, spacing: true, layoutDebug: false, viewport: false });
 
 function isTypingTarget(event) {
@@ -37,6 +40,8 @@ function isTypingTarget(event) {
 
 class LayoutGridViewer {
     constructor(container, options = {}) {
+        if (currentViewer) currentViewer.destroy();
+        currentViewer = this;
         this.version = APP_VERSION;
         this.plan = 'lite';
         this.edition = 'lite';
@@ -428,7 +433,7 @@ class LayoutGridViewer {
             }
             return;
         }
-        if (isTypingTarget(event)) return;
+        if (event.repeat || isTypingTarget(event)) return;
         const key = { 'ㅎ': 'g', 'ㅗ': 'h', 'ㅡ': 'm', 'ㅑ': 'i', 'ㅔ': 'p' }[event.key] || String(event.key || '').toLowerCase();
         if (key === 'g') {
             this.togglePanel();
@@ -453,6 +458,7 @@ class LayoutGridViewer {
         if (this.measureTool && this.measureTool.measureMode) this.measureTool.toggle();
         if (this.spacingInspector) this.spacingInspector.toggle(false);
         this._destroyed = true;
+        if (currentViewer === this) currentViewer = null;
         document.removeEventListener('keydown', this._boundKeyDown);
         window.removeEventListener('resize', this._boundResize);
         if (this._themeQuery) this._themeQuery.removeEventListener('change', this._boundThemeChange);

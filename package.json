@@ -39,7 +39,7 @@
     "url": "https://github.com/amadokr/lgv-lite/issues"
   },
   "author": "Amado Studio",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "clean-css": "^5.3.3",
     "css-loader": "^7.1.4",
