@@ -12,6 +12,10 @@ import type {
 export type {
     BreakpointConfig,
     LayoutGridConfig,
+    LayoutGridElementMeasurements,
+    LayoutGridSpec,
+    LayoutGridSpecGrid,
+    LayoutGridViewerConsoleApi,
     LayoutGridViewerLocale,
     LayoutGridViewerTheme,
     PanelPosition,
@@ -48,6 +52,12 @@ export interface LayoutGridViewerLiteOptions {
     /** First visibility of configured guide labels (default true). The display option is remembered. */
     showGuideLabels?: boolean;
     features?: LayoutGridViewerLiteFeatures;
+    /**
+     * Installs `window.__LGV__` with `inspect()` and `grid()` for test runners and the
+     * browser console. Default false; any script on the page can call it, so leave it
+     * off on production sites.
+     */
+    consoleApi?: boolean;
 }
 
 export class LayoutGridViewer {

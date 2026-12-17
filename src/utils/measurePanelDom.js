@@ -125,24 +125,3 @@ export function createTypographySection({ t, computedStyle, rgbToHex }) {
     return section;
 }
 
-const MEASURE_START_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0L2.7 16.7a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4z"/><path d="m7 14 2 2M10 11l1.5 1.5M13 8l2 2M16 5l1.5 1.5"/></svg>';
-
-// Start card: icon, action title, how-to and the M shortcut.
-export function createMeasureStartCta(t, onStart) {
-    const cta = createElement('button', { className: 'lgv-mip-empty-cta' });
-    cta.type = 'button';
-    cta.setAttribute('data-role', 'measure-start-cta');
-    cta.setAttribute('aria-keyshortcuts', 'M');
-    const icon = createElement('span', { className: 'lgv-mip-empty-cta-icon' });
-    icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = MEASURE_START_ICON;
-    const body = createElement('span', { className: 'lgv-mip-empty-cta-body' }, [
-        createElement('span', { className: 'lgv-mip-empty-cta-title', text: t('measureTabCta') }),
-        createElement('span', { className: 'lgv-mip-empty-cta-desc', text: t('measurePaneStartHint') }),
-    ]);
-    const key = createElement('kbd', { className: 'lgv-mip-empty-cta-key', text: 'M' });
-    key.setAttribute('aria-hidden', 'true');
-    cta.append(icon, body, key);
-    cta.addEventListener('click', onStart);
-    return cta;
-}

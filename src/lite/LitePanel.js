@@ -5,6 +5,7 @@
 import { breakpointRanges } from '../core/breakpointMatch';
 import { isPageScoped } from '../core/pageScope';
 import { createScrubField } from '../utils/scrubField';
+import { copyForPrompt } from '../features/copyContext';
 
 const FIELDS = {
     columns: [
@@ -321,7 +322,11 @@ export function createLitePanel(app) {
         if (app.measureTool) addOption('viewportGaps', t('liteViewportGaps'));
         controls.append(el('a', 'lgv-lite-about', { href: 'https://amadokr.github.io/lgv-lite/', target: '_blank', rel: 'noopener', text: `${t('liteProjectPage')} ↗` }));
         details.append(el('summary', '', { text: t('liteDisplayOptions') }), controls);
-        footer.append(leading, details, resetButton());
+        const copyGrid = el('button', 'lgv-lite-copy', { type: 'button', 'data-focus': 'copy-grid', title: t('promptCopyGrid'), 'aria-label': t('promptCopyGrid'), text: t('promptCopyGridShort') });
+        copyGrid.addEventListener('click', () => copyForPrompt(app, 'grid'));
+        const actions = el('span', 'lgv-lite-actions');
+        actions.append(copyGrid, resetButton());
+        footer.append(leading, details, actions);
         return footer;
     }
 

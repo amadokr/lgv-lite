@@ -1,17 +1,9 @@
 import { escapeHtml, rafThrottle } from '../utils/dom';
 import { copyText } from '../utils/clipboard';
-import {
-    createElement,
-    createFragment,
-    createMeasureOverview,
-    createStandardSection,
-    createTypographySection,
-    createMeasureStartCta,
-} from '../utils/measurePanelDom';
+import { createElement, createFragment, createMeasureOverview, createStandardSection, createTypographySection } from '../utils/measurePanelDom';
 import { layoutSize } from '../utils/overlayFrame.js';
+import { elementContext, elementText } from './copyContext';
 
-// Lite never docks the info panel (Full's Measure tab only), so its build drops that code.
-const DOCKING = typeof __LGV_PLAN__ === 'undefined' || __LGV_PLAN__ !== 'lite';
 // Measure marks: --lgv-measure (palette) or the accent.
 const MEASURE_COLOR = 'var(--lgv-measure,var(--lgv-accent,#3B5BDB))';
 const MEASURE_FG = 'var(--lgv-measure-fg,#fff)';
@@ -150,19 +142,7 @@ export class MeasureTool {
     }
 
     attachDockedPanel(panel) {
-        if (!DOCKING) return;
-        this.dockedPanel = panel || null;
-        this._dockedContent = null;
-        if (!this.dockedPanel) {
-            this._updateFloatingPanelVisibility();
-            return;
-        }
-        if (this._mipLastContent) {
-            this._syncDockedPanel();
-            return;
-        }
-        this._renderDockedEmpty();
-        this._updateFloatingPanelVisibility();
+        return;
     }
 
     addPin() {
@@ -345,6 +325,16 @@ export class MeasureTool {
             selectorTitle: element.tagName.toLowerCase() + id + cls,
             dimensions: [['W', w], ['H', h], ['X', x], ['Y', y]],
         }));
+        const t = key => this.app._t(key);
+        const promptAction = (text, type) => createElement('span', {
+            className: 'lgv-mip-inline-copy',
+            text,
+            attributes: { 'data-mip-copy': type, 'aria-label': `${t('promptCopyLabel')}: ${text}` },
+        });
+        content.appendChild(createElement('div', { className: 'lgv-mip-section-hdr' }, [
+            createElement('span', { className: 'lgv-mip-section-lbl', text: t('promptCopyLabel') }),
+            createElement('span', {}, promptAction(t('promptCopy'), 'prompt')),
+        ]));
         if (computedStyle) {
             content.appendChild(createTypographySection({
                 t: key => this.app._t(key),
@@ -509,7 +499,10 @@ export class MeasureTool {
         const copyBtn = event.target.closest('[data-mip-copy]');
         if (!copyBtn || !this._mipCurrentData) return;
         event.stopPropagation();
-        const css = this.buildCssSnippet(this._mipCurrentData, copyBtn.dataset.mipCopy);
+        const type = copyBtn.dataset.mipCopy;
+        const element = this.selectedElement && this.selectedElement.isConnected ? this.selectedElement : null;
+        const info = (type === 'prompt' || type === 'json') && element ? elementContext(element, this.app) : null;
+        const css = info ? (type === 'json' ? JSON.stringify(info, null, 2) : elementText(info)) : this.buildCssSnippet(this._mipCurrentData, type);
         if (!css) return;
         this._copyText(css).then(() => this._flashInlineButton(copyBtn)).catch(() => {
             this._flashInlineButton(copyBtn, this.app._t('statusFailed'), false);
@@ -538,62 +531,15 @@ export class MeasureTool {
     }
 
     _renderDockedEmpty() {
-        if (!DOCKING || !this.dockedPanel) return;
-        this._dockedContent = null;
-        this.dockedPanel.innerHTML = '';
-        this.dockedPanel.classList.add('lgv-measure-info-panel-empty');
-
-        const state = document.createElement('div');
-        state.className = 'lgv-mip-empty-state';
-
-        if (this.measureMode) {
-            const ready = document.createElement('div');
-            ready.className = 'lgv-mip-empty-ready';
-            ready.setAttribute('role', 'status');
-            ready.textContent = this.app._t('measurePaneReady');
-            state.appendChild(ready);
-        } else {
-            state.appendChild(createMeasureStartCta((key) => this.app._t(key), () => {
-                if (this.app && typeof this.app.toggleMeasureMode === 'function') {
-                    this.app.toggleMeasureMode(true);
-                } else if (!this.measureMode) {
-                    this.toggle();
-                }
-            }));
-        }
-        this.dockedPanel.appendChild(state);
-
-        // The start card already explains how to begin; keys matter once active.
-        if (this.measureMode) {
-            const hint = document.createElement('div');
-            hint.className = 'lgv-mip-empty';
-            hint.textContent = this.app._t('measureHint');
-            this.dockedPanel.appendChild(hint);
-        }
+        return;
     }
 
     _syncDockedPanel() {
-        if (!DOCKING || !this.dockedPanel || !this._mipLastContent) return;
-        this.dockedPanel.innerHTML = '';
-        this.dockedPanel.classList.remove('lgv-measure-info-panel-empty');
-
-        const content = document.createElement('div');
-        content.className = 'lgv-mip-content';
-        content.appendChild(this._mipLastContent.cloneNode(true));
-        this._prepareMipActions(content);
-        content.addEventListener('click', this._boundMipContentClick);
-        content.addEventListener('keydown', this._boundMipContentKeydown);
-        this.dockedPanel.appendChild(content);
-        this._dockedContent = content;
-        this._updateFloatingPanelVisibility();
+        return;
     }
 
     _isDockedPanelVisible() {
-        if (!DOCKING || !this.dockedPanel || !this.dockedPanel.isConnected) return false;
-        const style = window.getComputedStyle(this.dockedPanel);
-        if (style.display === 'none' || style.visibility === 'hidden') return false;
-        const rect = this.dockedPanel.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0;
+        return false;
     }
 
     _updateFloatingPanelVisibility() {

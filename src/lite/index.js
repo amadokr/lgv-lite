@@ -14,6 +14,8 @@ import { gridAppliesToPage, isPageScoped } from '../core/pageScope';
 import { mergeBreakpointSources, resolveAutoBreakpoint } from '../core/breakpointMatch';
 import { MeasureTool } from '../features/CoreMeasureTool';
 import { SpacingInspector } from '../features/SpacingInspector';
+import { copyForPrompt } from '../features/copyContext';
+import { installConsoleApi } from '../features/consoleApi';
 import { EN_STRINGS } from '../i18n/locales/en?lite';
 import { KO_STRINGS } from '../i18n/locales/ko?lite';
 import { createLitePanel } from './LitePanel';
@@ -138,6 +140,7 @@ class LayoutGridViewer {
         this._litePanel = createLitePanel(this);
         this.applyTheme();
         if (!this._syncAutoBreakpoint()) this.render();
+        if (options.consoleApi) this._removeConsoleApi = installConsoleApi(this);
     }
 
     // ===== i18n / status =====
@@ -434,7 +437,7 @@ class LayoutGridViewer {
             return;
         }
         if (event.repeat || isTypingTarget(event)) return;
-        const key = { 'ㅎ': 'g', 'ㅗ': 'h', 'ㅡ': 'm', 'ㅑ': 'i', 'ㅔ': 'p' }[event.key] || String(event.key || '').toLowerCase();
+        const key = { 'ㅎ': 'g', 'ㅗ': 'h', 'ㅡ': 'm', 'ㅑ': 'i', 'ㅔ': 'p', 'ㅊ': 'c' }[event.key] || String(event.key || '').toLowerCase();
         if (key === 'g') {
             this.togglePanel();
         } else if (key === 'h') {
@@ -445,6 +448,8 @@ class LayoutGridViewer {
             this.toggleSpacingMode();
         } else if (key === 'p' && this.measureTool && this.measureTool.measureMode) {
             this.measureTool.addPin();
+        } else if (key === 'c' && (this.measureTool?.measureMode || this.isSpacingMode())) {
+            copyForPrompt(this, 'element');
         } else if (/^[1-9]$/.test(key) && this.getPageGrids()[Number(key) - 1]) {
             this.toggleGridAt(Number(key) - 1);
         } else {
@@ -459,6 +464,7 @@ class LayoutGridViewer {
         if (this.spacingInspector) this.spacingInspector.toggle(false);
         this._destroyed = true;
         if (currentViewer === this) currentViewer = null;
+        if (this._removeConsoleApi) this._removeConsoleApi();
         document.removeEventListener('keydown', this._boundKeyDown);
         window.removeEventListener('resize', this._boundResize);
         if (this._themeQuery) this._themeQuery.removeEventListener('change', this._boundThemeChange);

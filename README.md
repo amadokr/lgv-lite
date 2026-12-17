@@ -15,8 +15,9 @@ any element, all from one script tag. No extension, no account, no dependencies.
 - Element-aligned columns that follow a real grid or flex container on the page
 - Measure mode: size, typography, box model and distances of any element
 - Spacing view: padding, radius, child sizes and the gaps between children at once
+- Copy as text: the selected element's measurements (C) or the grid spec with column x positions (panel footer), ready to paste into a prompt or an issue. Only measurements and selectors are copied, never the page text, and nothing leaves the clipboard
 - A compact panel or a bottom dock, keyboard shortcuts, light and dark themes, English and Korean
-- One file with no runtime dependencies, about 142 KiB minified (about 39 KB gzipped)
+- One file with no runtime dependencies, about 147 KiB minified (about 41 KB gzipped)
 
 ## Install
 
@@ -52,6 +53,7 @@ Load the script only on development or staging pages. Settings changed in the pa
 | H | Show or hide all grids |
 | M | Measure mode (P pins the selection) |
 | I | Spacing view (click pins, ↑ ↓ move to parent / child) |
+| C | In Measure or the spacing view, copy the selected element's measurements as plain text for a prompt or an issue |
 | 1–9 | Toggle a grid |
 | Esc | Leave the current mode |
 
@@ -71,8 +73,21 @@ The keys also work on a Korean two-set keyboard layout.
 | `locale` | `'system'` | `'en'`, `'ko'` or `'system'` |
 | `theme` | `'system'` | `'light'`, `'dark'` or `'system'` |
 | `showGuideLabels` | `true` | Show coordinate labels on line grids |
+| `consoleApi` | `false` | Install `window.__LGV__` for test runners and the console (see below) |
 
 The full option and method types are in [`types/lite.d.ts`](types/lite.d.ts).
+
+### Console API
+
+With `consoleApi: true` the viewer installs `window.__LGV__`, so a test runner (for example Playwright's `page.evaluate`) or the browser console can read the same measurements the C key copies:
+
+```js
+__LGV__.inspect('.card')  // one element: selector, box, padding, margin, border, radius, font, layout, children, gaps
+__LGV__.inspect()         // the element selected in Measure or the spacing view
+__LGV__.grid()            // every breakpoint with its grids and column x positions
+```
+
+Both return plain objects and never include the page text. Nothing is sent anywhere. Any script on the page can call the API, so turn it on only on development pages.
 
 ### Grid types
 

@@ -11,6 +11,7 @@ const SOURCES = [
     'src/features/CoreMeasureTool.js',
     'src/utils/measurePanelDom.js',
     'src/core/BreakpointController.js',
+    'src/features/copyContext.js',
 ];
 const PATTERNS = [
     /\b_?t[f]?\(\s*'([A-Za-z0-9_]+)'/g,

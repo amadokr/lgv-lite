@@ -5,7 +5,7 @@ Thanks for taking the time to help. Bug reports, small fixes and documentation i
 ## Before you start
 
 - For a bug, open an issue with the steps to reproduce it, the browser and the viewer options you use.
-- For a new feature, open an issue first so we can agree on the scope. Lite stays small on purpose: the bundle has a size budget (see below), and larger tools such as layout debugging or screenshot capture are out of scope.
+- For a new feature, open an issue first so we can agree on the scope. Lite stays small on purpose: the bundle has a size budget (see below), and larger inspection and screenshot tools are out of scope.
 
 ## Setup
 

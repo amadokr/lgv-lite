@@ -2,7 +2,6 @@ export type LayoutGridViewerPlan = 'basic' | 'pro';
 export type LayoutGridViewerLocale = 'system' | 'en' | 'ko';
 export type LayoutGridViewerTheme = 'system' | 'light' | 'dark';
 export type PanelPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-export type PanelDensity = 'comfort' | 'compact';
 export type GridType = 'columns' | 'rows' | 'line' | 'grid' | 'safe-area' | 'element';
 export type GridColor = `#${string}`;
 
@@ -98,179 +97,67 @@ export interface BreakpointConfig {
     updatedAt?: string | null;
 }
 
-export interface BreakpointInput {
-    id?: string;
-    label?: string;
-    width?: number;
-    /** Number, or `null`/`''` for automatic. Invalid values keep the current value. */
-    minWidth?: number | string | null;
-    grids?: LayoutGridConfig[] | null;
+/** Measurements of one element, as copied by C and returned by `window.__LGV__.inspect()`. Never includes the element's text. */
+export interface LayoutGridElementMeasurements {
+    selector: string;
+    page: string;
+    /** `'1280x800@2x'`: innerWidth x innerHeight @ devicePixelRatio. */
+    viewport: string;
+    breakpoint: string | null;
+    box: { x: number; y: number; width: number; height: number };
+    /** [top, right, bottom, left] in px. */
+    padding: [number, number, number, number];
+    margin: [number, number, number, number];
+    border: [number, number, number, number];
+    radius: string;
+    /** Only for an element that holds text itself. */
+    font?: { size: number; lineHeight: string; weight: string; family: string; color: string };
+    /** Only for flex and grid containers. */
+    layout?: { display: string; flow: string; gap: string; justify: string; align: string };
+    /** `'WxH'` of up to 40 visible children. */
+    children?: string[];
+    /** Gaps between consecutive children in px. */
+    gaps?: number[];
 }
 
-export interface ScenarioPreset {
-    id?: string;
-    presetId?: string;
-    name?: string;
-    description?: string;
-    desc?: string;
-    group?: string;
-    tags?: string[];
-    grids?: LayoutGridConfig[];
+export interface LayoutGridSpecGrid {
+    id: string;
+    label: string | null;
+    type: GridType;
+    enabled: boolean;
+    pages?: string[];
+    /** Column edges [left, right] in viewport px, for `columns` grids. */
+    columns?: Array<[number, number]>;
+    /** Layout fields of the grid (count, margin, gutter, ...). */
+    [field: string]: unknown;
 }
 
-export interface PresetRoleRule {
-    allowGroups?: string[];
-    denyGroups?: string[];
-    allowPresetIds?: string[];
-    denyPresetIds?: string[];
+export interface LayoutGridSpec {
+    page: string;
+    viewport: number;
+    breakpoints: Array<{
+        id: string | null;
+        label: string | null;
+        /** Widths it applies to, e.g. `'810~'`. */
+        span: string | null;
+        /** The applied breakpoint: its live grids at the current width. Others are at their design width. */
+        current: boolean;
+        width: number;
+        grids: LayoutGridSpecGrid[];
+    }>;
 }
 
-export interface PresetVisibilityConfig {
-    role?: string;
-    roles?: Record<string, PresetRoleRule>;
-    allowUngrouped?: boolean;
-}
-
-
-export interface LayoutGridViewerFeatures {
-    measure?: boolean;
-    layoutDebug?: boolean;
-    /** Spacing view (I): sizes, padding, radius and child gaps of a hovered element. Default true (Pro/Full and Lite; not in the Basic build). */
-    spacing?: boolean;
-    viewport?: boolean;
-}
-
-export interface LayoutGridViewerOptions {
-    grids?: LayoutGridConfig[];
-    show?: boolean;
-    locale?: LayoutGridViewerLocale;
-    theme?: LayoutGridViewerTheme;
-    panelPosition?: PanelPosition;
-    panelExpanded?: boolean;
-    panelDensity?: PanelDensity;
-    panelTabDensity?: Partial<Record<'scenarios' | 'grids' | 'measure' | 'settings' | 'about', PanelDensity>>;
-    panelWidth?: number;
-    panelHeight?: number;
-    /** Six-digit hex accent colour override, e.g. `'#4F5BD5'`. */
-    accentColor?: string;
-    showPresets?: boolean;
-    showDefaultPresets?: boolean;
-    presets?: Array<string | ScenarioPreset>;
-    presetVisibility?: PresetVisibilityConfig;
-    breakpoints?: BreakpointConfig[] | {
-        mobile?: Partial<BreakpointConfig> | LayoutGridConfig[];
-        tablet?: Partial<BreakpointConfig> | LayoutGridConfig[];
-        desktop?: Partial<BreakpointConfig> | LayoutGridConfig[];
-        items?: BreakpointConfig[];
-    };
-    activeBreakpointId?: string;
-    /**
-     * Apply the breakpoint matching the viewport width on load and resize.
-     * Uses `minWidth`, or the midpoint between breakpoint widths. Full: opt in.
-     */
-    autoBreakpoint?: boolean;
-    features?: LayoutGridViewerFeatures;
-    logLevel?: 'silent' | 'error' | 'warn' | 'info';
-
-    /** @deprecated Use `grids` instead. */
-    type?: GridType;
-    /** @deprecated Use `grids` instead. */
-    count?: number | 'auto';
-    /** @deprecated Use `grids` instead. */
-    margin?: number;
-    /** @deprecated Use `grids` instead. */
-    gutter?: number;
-    /** @deprecated Use `grids` instead. */
-    color?: GridColor;
-    /** @deprecated Use `grids` instead. */
-    opacity?: number;
-}
-
-export interface LayoutGridViewerStateSnapshot {
-    grids: LayoutGridConfig[];
-    options: { show: boolean };
-}
-
-export interface CapturePageOptions {
-    mode?: 'viewport' | 'full';
-    includeGrid?: boolean;
-    targetWidth?: number;
-}
-
-export class LayoutGridViewer {
-    constructor(container: string | HTMLElement, options?: LayoutGridViewerOptions);
-
+/** `window.__LGV__` when the `consoleApi` option is on (Lite has `inspect` and `grid` only). */
+export interface LayoutGridViewerConsoleApi {
     readonly version: string;
-    readonly plan: LayoutGridViewerPlan;
-    readonly edition: LayoutGridViewerPlan;
-    grids: LayoutGridConfig[];
-    options: {
-        show: boolean;
-        panelPosition: PanelPosition;
-        panelExpanded: boolean;
-        theme: LayoutGridViewerTheme;
-        panelDensity: PanelDensity;
-        panelTabDensity: Record<string, PanelDensity>;
-        panelWidth: number;
-        panelHeight: number;
-    };
-
-    setLocalePreference(locale: LayoutGridViewerLocale): void;
-    getCurrentPanelDensity(tabId?: string): PanelDensity;
-    getPanelMinHeight(): number;
-    getPanelMinWidth(): number;
-    getDefaultPanelSize(): { width: number; height: number };
-    setPanelDensity(density: PanelDensity): void;
-    getAccentColor(): string;
-    setAccentColor(color: string): string;
-    applyAccentColor(): void;
-    openCommandPalette(): boolean;
-    closeCommandPalette(): boolean;
-    toggleCommandPalette(force?: boolean): boolean;
-    isCommandPaletteOpen(): boolean;
-    focusPanelSearch(): boolean;
-    toggleMeasureMode(force?: boolean): boolean;
-    /** Spacing view (I key). Measure, Layout Debug and the spacing view turn each other off. */
-    toggleSpacingMode(force?: boolean): boolean;
-    isSpacingMode(): boolean;
-    toggleLayoutDebugMode(force?: boolean): boolean;
-    toggleViewportPreview(force?: boolean): boolean;
-    isFeatureEnabled(featureName: keyof LayoutGridViewerFeatures): boolean;
-    getBuildPlan(): LayoutGridViewerPlan;
-    beginHistoryCapture(): LayoutGridViewerStateSnapshot;
-    commitHistoryCapture(): boolean;
-    canUndo(): boolean;
-    canRedo(): boolean;
-    undo(): boolean;
-    redo(): boolean;
-    getBreakpoints(): BreakpointConfig[];
-    getActiveBreakpoint(): BreakpointConfig | null;
-    addBreakpoint(payload?: BreakpointInput): BreakpointConfig | null;
-    saveBreakpoint(id: string, payload?: BreakpointInput): boolean;
-    applyBreakpoint(id: string): boolean;
-    /** Applies a breakpoint picked by the user and turns automatic switching off. */
-    selectBreakpoint(id: string): boolean;
-    isAutoBreakpoint(): boolean;
-    /** Turning it on applies the breakpoint for the current viewport width. Not persisted. */
-    setAutoBreakpoint(on: boolean): boolean;
-    removeBreakpoint(id: string): boolean;
-    rebuildPanel(): void;
-    applyTheme(): void;
-    togglePanel(): void;
-    updatePanelPosition(): void;
-    /** Element grids are configured through options only. */
-    addGrid(type: Exclude<GridType, 'element'>): LayoutGridConfig | null;
-    removeGrid(gridId: string): void;
-    moveGrid(fromId: string, toId: string): void;
-    duplicateGrid(gridId: string): void;
-    /** Toggles the grid at a zero-based index (backs the 1–9 shortcut). */
-    toggleGridAt(index: number): boolean;
-    refreshPanel(): void;
-    render(): void;
-    toggleGridVisibility(show: boolean): void;
-    setShowGrid(show: boolean): void;
-    capturePagePng(options?: CapturePageOptions): Promise<Blob>;
-    destroy(): void;
+    readonly edition: LayoutGridViewerPlan | 'lite';
+    /** A selector or element; no argument = the element Measure or the spacing view has selected. */
+    inspect(target?: string | Element): LayoutGridElementMeasurements | null;
+    grid(): LayoutGridSpec;
 }
 
-export default LayoutGridViewer;
+declare global {
+    interface Window {
+        __LGV__?: LayoutGridViewerConsoleApi;
+    }
+}

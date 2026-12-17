@@ -21,18 +21,6 @@ function initLevel() {
     } catch (e) {}
 }
 
-export function setLogLevel(level, { persist = true } = {}) {
-    if (!LEVELS.hasOwnProperty(level)) return;
-    levelInitialized = true;
-    currentLevel = level;
-    if (!persist) return;
-    try {
-        if (typeof localStorage !== 'undefined') {
-            localStorage.setItem('lgv_log_level', level);
-        }
-    } catch (e) {}
-}
-
 export function getLogLevel() {
     initLevel();
     return currentLevel;

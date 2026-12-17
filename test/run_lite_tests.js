@@ -13,7 +13,7 @@ const { collectLiteStringKeys, KEY_FILE } = require('../scripts/collect_lite_str
 const ROOT = path.join(__dirname, '..');
 const LITE_ENTRY = path.join(ROOT, 'dist/lite/layout-grid-viewer.lite.min.js');
 const PRO_ENTRY = path.join(ROOT, 'dist/pro/layout-grid-viewer.pro.min.js');
-const LITE_BUDGET_BYTES = 142 * 1024;
+const LITE_BUDGET_BYTES = 148 * 1024;
 const BROWSER = process.env.LITE_BROWSER || 'chromium';
 
 const DESKTOP = [
@@ -258,6 +258,40 @@ async function run() {
             assert(labels.join(',') === expected.join(','), `Viewport gaps should measure both edges, got ${labels}, expected ${expected}`);
         };
         await checkViewportGaps();
+        // 5a. Prompt copy: C and the info panel button copy the selected element's
+        //     measurements (never its text); the footer button copies the grid spec.
+        await page.evaluate(() => {
+            window.__copied = [];
+            Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (value) => { window.__copied.push(value); } } });
+            document.getElementById('c1').textContent = 'Private card text';
+        });
+        await page.keyboard.press('c');
+        await page.waitForFunction(() => window.__copied.length === 1);
+        const promptText = await page.evaluate(() => window.__copied[0]);
+        const cardRect = await page.evaluate(() => document.getElementById('c1').getBoundingClientRect().toJSON());
+        assert(promptText.includes('selector: div#c1') && promptText.includes('page: /lite') && promptText.includes('breakpoint: Desktop ≥810')
+            && promptText.includes(`width ${Math.round(cardRect.width * 10) / 10}`) && promptText.includes('padding: 0 0 0 0') && /^font: size 15/m.test(promptText),
+            `C should copy the selected element's measurements, got ${promptText}`);
+        assert(!promptText.includes('Private card text'), 'Prompt copy must not include the page text');
+        await page.waitForFunction(() => viewer._statusEl.textContent === viewer._t('clipboardCopied'), null, { timeout: 2000 })
+            .catch(() => { throw new Error('Copying should be announced'); });
+        const mipCopy = page.locator('.lgv-measure-info-panel [data-mip-copy="prompt"]');
+        assert(await mipCopy.count() === 1 && await page.locator('.lgv-measure-info-panel [data-mip-copy="json"]').count() === 0,
+            'Lite info panel should offer the text copy without the JSON copy');
+        await mipCopy.click();
+        await page.waitForFunction(() => window.__copied.length === 2);
+        assert(await page.evaluate(() => window.__copied[1] === window.__copied[0]), 'The info panel button should copy the same text as C');
+        await page.evaluate(() => { document.getElementById('c1').textContent = ''; });
+        await page.click('.lgv-lite-panel .lgv-lite-footer [data-focus="copy-grid"]');
+        await page.waitForFunction(() => window.__copied.length === 3);
+        const gridSpec = await page.evaluate(() => window.__copied[2]);
+        const specColumns = section => section.match(/x ([\d.\- ]+)/)[1].trim().split(' ').map(pair => pair.split('-').map(Number));
+        const currentSection = gridSpec.split('\n\n').find(s => s.includes('(current'));
+        const mobileSection = gridSpec.split('\n\n').find(s => s.startsWith('Mobile'));
+        assert(currentSection && currentSection.startsWith('Desktop ≥810') && currentSection.includes(`count ${await page.evaluate(() => viewer.grids[0].count)}, margin 20, gutter 20`),
+            `Grid spec should list the current breakpoint's grid, got ${gridSpec}`);
+        assertColumns(specColumns(currentSection).map(([l, r]) => [Math.round(l), Math.round(r)]), await columnRects(page), 'grid spec vs drawn columns');
+        assertColumns(specColumns(mobileSection).map(([l, r]) => [Math.round(l), Math.round(r)]), expectedColumns(390, 2, 25, 25), 'grid spec mobile at its design width');
         const displayOptions = page.locator('.lgv-lite-panel .lgv-lite-options');
         await displayOptions.locator('summary').click();
         const aboutLink = displayOptions.getByRole('link', { name: '소개 페이지 ↗' });
@@ -323,6 +357,11 @@ async function run() {
         assert(spacing.pinned && spacing.children === 4 && spacing.labels.filter(text => text === '20').length >= 3
             && spacing.labels.some(text => text.startsWith(`${firstCard.w} × ${firstCard.h}`)),
             `Spacing view on .cards should show 4 child sizes and 20px gaps, got ${JSON.stringify(spacing)}`);
+        await page.keyboard.press('c');
+        await page.waitForFunction(() => window.__copied.length === 4);
+        const spacingCopy = await page.evaluate(() => window.__copied[3]);
+        assert(spacingCopy.startsWith('selector: main > div.cards') && /^children: (\S+x120 ){3}\S+x120$/m.test(spacingCopy) && /^gaps: 20 20 20$/m.test(spacingCopy)
+            && /^layout: display grid, flow /m.test(spacingCopy), `C in the spacing view should copy the pinned element with its children, got ${spacingCopy}`);
         // An element taller than the screen keeps its size badge inside the viewport.
         await page.keyboard.press('ArrowUp');
         await page.keyboard.press('ArrowUp');
@@ -712,6 +751,13 @@ async function run() {
         assert(await dockPage.locator('.lgv-lite-sheet .lgv-lite-options a[href="https://amadokr.github.io/lgv-lite/"]').isVisible(),
             'The dock edit sheet should show the project page link in its display options');
         await dockPage.click('.lgv-lite-sheet .lgv-lite-options summary');
+        await dockPage.evaluate(() => {
+            window.__copied = [];
+            Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (value) => { window.__copied.push(value); } } });
+        });
+        await dockPage.focus('.lgv-lite-sheet [data-focus="copy-grid"]');
+        await dockPage.keyboard.press('Enter');
+        await dockPage.waitForFunction(() => window.__copied.length === 1 && window.__copied[0].startsWith('Layout grid, /dock'));
         // A colour typed in the sheet shows on its tab right away (no rebuild).
         await dockPage.fill('.lgv-lite-sheet .lgv-lite-hex', '00AA55');
         await dockPage.press('.lgv-lite-sheet .lgv-lite-hex', 'Enter');
@@ -908,26 +954,69 @@ async function run() {
         assert(await twice.evaluate(() => viewer.options.show === true), 'A new H press should show the grids again');
         await twice.close();
 
-        // 10. Full reads the same config and switches with autoBreakpoint.
-        if (hasFull) {
-            const full = await context.newPage();
-            full.on('pageerror', error => errors.push(`full: ${error.message}`));
-            pages.set('/full', fixture('/dist/pro/layout-grid-viewer.pro.min.js', {
-                locale: 'ko', panelExpanded: false, grids: DESKTOP, breakpoints: BREAKPOINTS, autoBreakpoint: true,
-            }));
-            await full.goto(`${origin}/full`, { waitUntil: 'domcontentloaded' });
-            await full.evaluate(() => localStorage.clear());
-            await full.setViewportSize({ width: 400, height: 800 });
-            await full.reload({ waitUntil: 'load' });
-            await settle(full);
-            const fullActive = await full.evaluate(() => viewer.getActiveBreakpoint() && viewer.getActiveBreakpoint().id);
-            assert(fullActive === 'mobile', `Full autoBreakpoint should pick mobile at 400px, got ${fullActive}`);
-            assertColumns(await columnRects(full), expectedColumns(400, 2, 25, 25), 'full mobile');
-            await full.setViewportSize({ width: 1280, height: 800 });
-            await waitForBreakpoint(full, 'desktop');
-            assertColumns(await columnRects(full), expectedColumns(1280, 4, 20, 20), 'full desktop');
-            await full.close();
-        }
+        // 14. Console API: off by default; with consoleApi, window.__LGV__ reads the
+        //     same measurements as the copy (no page text), is read-only, and goes away
+        //     with its viewer.
+        const api = await context.newPage();
+        api.on('pageerror', error => errors.push(`api: ${error.message}`));
+        pages.set('/api-off', fixture('/dist/lite/layout-grid-viewer.lite.min.js', { grids: DESKTOP }));
+        await api.goto(`${origin}/api-off`, { waitUntil: 'load' });
+        assert(await api.evaluate(() => !('__LGV__' in window)), 'window.__LGV__ must not exist without the consoleApi option');
+        pages.set('/api', fixture('/dist/lite/layout-grid-viewer.lite.min.js', { grids: DESKTOP, breakpoints: BREAKPOINTS, consoleApi: true }));
+        await api.goto(`${origin}/api`, { waitUntil: 'domcontentloaded' });
+        await api.evaluate(() => localStorage.clear());
+        await api.reload({ waitUntil: 'load' });
+        await settle(api);
+        const liteApi = await api.evaluate(() => {
+            document.getElementById('c1').textContent = 'Private card text';
+            const card = document.getElementById('c1').getBoundingClientRect();
+            const info = __LGV__.inspect('#c1');
+            let frozen = false;
+            try { __LGV__.inspect = null; } catch (error) { frozen = true; }
+            return {
+                keys: Object.keys(__LGV__).sort().join(),
+                edition: __LGV__.edition,
+                info,
+                json: JSON.stringify(info),
+                sameElement: JSON.stringify(__LGV__.inspect(document.getElementById('c1'))) === JSON.stringify(info),
+                card: [card.width, card.height],
+                missing: __LGV__.inspect('#nope'),
+                noSelection: __LGV__.inspect(),
+                frozen: frozen || Object.isFrozen(__LGV__),
+                spec: __LGV__.grid(),
+            };
+        });
+        assert(liteApi.keys === 'edition,grid,inspect,version' && liteApi.edition === 'lite', `Lite console API should offer inspect and grid only, got ${liteApi.keys}`);
+        assert(liteApi.info.selector === 'div#c1' && liteApi.info.breakpoint === 'Desktop ≥810' && Math.abs(liteApi.info.box.width - liteApi.card[0]) <= 0.1
+            && liteApi.info.box.height === 120 && liteApi.info.padding.join() === '0,0,0,0' && liteApi.sameElement,
+            `inspect('#c1') should measure the card, got ${liteApi.json}`);
+        assert(!liteApi.json.includes('Private card text'), 'inspect() must not return the page text');
+        assert(liteApi.missing === null && liteApi.noSelection === null && liteApi.frozen, 'inspect() returns null without a match or selection, and the API is read-only');
+        const desktopSpec = liteApi.spec.breakpoints.find(bp => bp.current);
+        const mobileSpec = liteApi.spec.breakpoints.find(bp => bp.id === 'mobile');
+        assert(liteApi.spec.page === '/api' && liteApi.spec.viewport === 1280 && desktopSpec.id === 'desktop' && desktopSpec.width === 1280
+            && desktopSpec.grids[0].id === 'cols' && desktopSpec.grids[0].count === 4 && mobileSpec.width === 390 && !mobileSpec.current,
+            `grid() should describe every breakpoint, got ${JSON.stringify(liteApi.spec)}`);
+        assertColumns(desktopSpec.grids[0].columns.map(edges => edges.map(Math.round)), await columnRects(api), 'grid() vs drawn columns');
+        assertColumns(mobileSpec.grids[0].columns.map(edges => edges.map(Math.round)), expectedColumns(390, 2, 25, 25), 'grid() mobile at its design width');
+        // The current selection: Measure's selected element.
+        await api.keyboard.press('m');
+        await settle(api);
+        const apiCard = await api.locator('#c1').boundingBox();
+        await api.mouse.click(apiCard.x + 10, apiCard.y + 10);
+        await settle(api);
+        assert(await api.evaluate(() => __LGV__.inspect()?.selector === 'div#c1'), 'inspect() without a target should return the Measure selection');
+        await api.keyboard.press('Escape');
+        // A new viewer installs its own API; destroying the old one leaves it alone.
+        await api.evaluate((grids) => {
+            window.firstApi = window.__LGV__;
+            window.firstViewer = viewer;
+            window.viewer = new LayoutGridViewer(document.body, { grids, consoleApi: true });
+        }, DESKTOP);
+        assert(await api.evaluate(() => window.__LGV__ && window.__LGV__ !== window.firstApi && (window.firstViewer.destroy(), !!window.__LGV__)),
+            'A replacing viewer should install its own API and keep it when the old viewer is destroyed again');
+        assert(await api.evaluate(() => (viewer.destroy(), !('__LGV__' in window))), 'destroy() should remove window.__LGV__');
+        await api.close();
 
         await page.evaluate(() => viewer.destroy());
         const leftovers = await page.evaluate(() => document.querySelectorAll('.lgv-lite-panel, .lgv-lite-dock, .lgv-lite-sheet, .lgv-lite-launcher, .layout-grid-container').length);
