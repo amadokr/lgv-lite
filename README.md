@@ -1,7 +1,8 @@
 # Layout Grid Viewer Lite
 
-Draw your design's column grid over the real page, switch it by breakpoint, and measure
-any element, all from one script tag. No extension, no account, no dependencies.
+Draw your design's column grid over the real page, switch it by breakpoint, and copy what you
+measure as text to paste into a prompt or an issue. One script, no extension, no account, no
+dependencies.
 
 [Project page](https://amadokr.github.io/lgv-lite/) · [Download ZIP](https://amadokr.github.io/lgv-lite/layout-grid-viewer-lite.zip) · MIT license
 
