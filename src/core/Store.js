@@ -1,5 +1,5 @@
 import { log } from './logger';
-import { ERROR_CODES } from './errorCodes';
+import { E_STORAGE_LOAD, E_STORAGE_SAVE } from './errorCodes';
 
 const MAX_STORED_JSON_CHARS = 524288;
 export const MAX_GRIDS = 64;
@@ -18,7 +18,7 @@ function saveStoredJson(key, value) {
         localStorage.setItem(key, json);
         return true;
     } catch (error) {
-        log.warn(ERROR_CODES.E_STORAGE_SAVE, error);
+        log.warn(E_STORAGE_SAVE, error);
         return false;
     }
 }
@@ -48,7 +48,7 @@ export const StoreCore = {
             const value = localStorage.getItem(key);
             return value === null ? fallback : value;
         } catch (e) {
-            log.warn(ERROR_CODES.E_STORAGE_LOAD, e);
+            log.warn(E_STORAGE_LOAD, e);
             return fallback;
         }
     },
@@ -62,7 +62,7 @@ export const StoreCore = {
             localStorage.setItem(key, String(value));
             return true;
         } catch (e) {
-            log.warn(ERROR_CODES.E_STORAGE_SAVE, e);
+            log.warn(E_STORAGE_SAVE, e);
             return false;
         }
     },
@@ -71,7 +71,7 @@ export const StoreCore = {
         try {
             const raw = localStorage.getItem(this.KEYS.STATE);
             return parseStoredJson(raw, null);
-        } catch (e) { log.warn(ERROR_CODES.E_STORAGE_LOAD, e); return null; }
+        } catch (e) { log.warn(E_STORAGE_LOAD, e); return null; }
     },
 
     saveState(state) {
@@ -82,7 +82,7 @@ export const StoreCore = {
         try {
             const raw = localStorage.getItem(this.KEYS.BREAKPOINTS);
             return parseStoredJson(raw, null);
-        } catch (e) { log.warn(ERROR_CODES.E_STORAGE_LOAD, e); return { mobile: null, tablet: null, desktop: null }; }
+        } catch (e) { log.warn(E_STORAGE_LOAD, e); return { mobile: null, tablet: null, desktop: null }; }
     },
 
     saveBreakpoints(breakpoints) {
@@ -93,19 +93,19 @@ export const StoreCore = {
         try {
             const v = localStorage.getItem(this.KEYS.PANEL_EXPANDED);
             return v === null ? null : v === 'true';
-        } catch (e) { log.warn(ERROR_CODES.E_STORAGE_LOAD, e); return null; }
+        } catch (e) { log.warn(E_STORAGE_LOAD, e); return null; }
     },
 
     savePanelExpanded(expanded) {
-        try { localStorage.setItem(this.KEYS.PANEL_EXPANDED, String(expanded)); } catch (e) { log.warn(ERROR_CODES.E_STORAGE_SAVE, e); }
+        try { localStorage.setItem(this.KEYS.PANEL_EXPANDED, String(expanded)); } catch (e) { log.warn(E_STORAGE_SAVE, e); }
     },
 
     loadTheme() {
-        try { return localStorage.getItem(this.KEYS.THEME) || null; } catch (e) { log.warn(ERROR_CODES.E_STORAGE_LOAD, e); return null; }
+        try { return localStorage.getItem(this.KEYS.THEME) || null; } catch (e) { log.warn(E_STORAGE_LOAD, e); return null; }
     },
 
     loadLocale() {
-        try { return localStorage.getItem(this.KEYS.LOCALE) || null; } catch (e) { log.warn(ERROR_CODES.E_STORAGE_LOAD, e); return null; }
+        try { return localStorage.getItem(this.KEYS.LOCALE) || null; } catch (e) { log.warn(E_STORAGE_LOAD, e); return null; }
     }
 };
 

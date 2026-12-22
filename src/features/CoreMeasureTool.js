@@ -1,4 +1,4 @@
-import { escapeHtml, rafThrottle } from '../utils/dom';
+import { rafThrottle } from '../utils/dom';
 import { copyText } from '../utils/clipboard';
 import { createElement, createFragment, createMeasureOverview, createStandardSection, createTypographySection } from '../utils/measurePanelDom';
 import { layoutSize } from '../utils/overlayFrame.js';
@@ -23,6 +23,18 @@ function distanceLine(box, distance, horizontal, labelPlacement) {
     return `<div style="position:absolute;top:${box.top}px;left:${box.left}px;${size}background:${MEASURE_COLOR};transform:translate${horizontal ? 'Y' : 'X'}(-0.5px);">${distanceLabel(distance, placement)}</div>`;
 }
 
+// Places the floating info panel at `position`, or hands it back to the stylesheet when null.
+function placePanel(panel, position) {
+    const auto = position ? 'auto' : '';
+    Object.assign(panel.style, {
+        left: position ? `${position.left}px` : '',
+        top: position ? `${position.top}px` : '',
+        right: auto,
+        bottom: auto,
+        transform: position ? 'none' : '',
+    });
+}
+
 export class MeasureTool {
     constructor(app) {
         this.app = app;
@@ -34,10 +46,7 @@ export class MeasureTool {
         this.measureInfoPanel = null;
         this.pinnedOverlays = [];
         this.boxModelOverlay = null;
-        this.dockedPanel = null;
-        this._dockedContent = null;
         this._mipCurrentData = null;
-        this._mipLastContent = null;
         this._mipDragState = null;
         this._mipViewportPos = null;
         this._mipPlaced = false;
@@ -94,7 +103,6 @@ export class MeasureTool {
             window.addEventListener('resize', this._measureScrollUpdate);
         }, 0);
 
-        if (this.dockedPanel && !this._mipLastContent) this._renderDockedEmpty();
     }
 
     cleanup() {
@@ -102,11 +110,10 @@ export class MeasureTool {
             window.clearTimeout(this._measureListenerTimer);
             this._measureListenerTimer = null;
         }
-        if (this.measureOverlay) { this.measureOverlay.remove(); this.measureOverlay = null; }
-        if (this.measureTooltip) { this.measureTooltip.remove(); this.measureTooltip = null; }
-        if (this.selectedOverlay) { this.selectedOverlay.remove(); this.selectedOverlay = null; }
-        if (this.measureInfoPanel) { this.measureInfoPanel.remove(); this.measureInfoPanel = null; }
-        if (this.boxModelOverlay) { this.boxModelOverlay.remove(); this.boxModelOverlay = null; }
+        ['measureOverlay', 'measureTooltip', 'selectedOverlay', 'measureInfoPanel', 'boxModelOverlay'].forEach((name) => {
+            if (this[name]) this[name].remove();
+            this[name] = null;
+        });
         this.pinnedOverlays.forEach(el => el.remove());
         this.pinnedOverlays = [];
 
@@ -121,9 +128,7 @@ export class MeasureTool {
             window.removeEventListener('resize', this._measureScrollUpdate);
             this._measureScrollUpdate.cancel();
         }
-        window.removeEventListener('pointermove', this._boundInfoPanelDragMove);
-        window.removeEventListener('pointerup', this._boundInfoPanelDragEnd);
-        window.removeEventListener('pointercancel', this._boundInfoPanelDragEnd);
+        this._listenInfoPanelDrag(false);
 
         this._measureMouseMove = null;
         this._measureClick = null;
@@ -135,14 +140,8 @@ export class MeasureTool {
         this._mipDragState = null;
         this._mipViewportPos = null;
         this._mipPlaced = false;
-        this._mipLastContent = null;
         this._mipCurrentData = null;
         this._setMeasureSelection(null);
-        if (this.dockedPanel) this._renderDockedEmpty();
-    }
-
-    attachDockedPanel(panel) {
-        return;
     }
 
     addPin() {
@@ -349,10 +348,8 @@ export class MeasureTool {
         ].filter(Boolean).forEach(section => content.appendChild(section));
         content.appendChild(createElement('div', { className: 'lgv-mip-hint', text: this.app._t('measureHint') }));
 
-        this._mipLastContent = content.cloneNode(true);
         this._mipContent.replaceChildren(content);
         this._prepareMipActions(this._mipContent);
-        this._syncDockedPanel();
         this._placeInfoPanel();
     }
 
@@ -367,12 +364,7 @@ export class MeasureTool {
         if (frame.identity) {
             if (!this._mipPlaced) return;
             this._mipPlaced = false;
-            const position = this._mipViewportPos;
-            panel.style.left = position ? `${position.left}px` : '';
-            panel.style.top = position ? `${position.top}px` : '';
-            panel.style.right = position ? 'auto' : '';
-            panel.style.bottom = position ? 'auto' : '';
-            panel.style.transform = position ? 'none' : '';
+            placePanel(panel, this._mipViewportPos);
             panel.style.transition = '';
             return;
         }
@@ -384,12 +376,7 @@ export class MeasureTool {
             left: (window.innerWidth - width) / 2,
             top: panel.classList.contains('lgv-mip-top') ? margin : window.innerHeight - margin - height,
         };
-        const box = this._toOverlayRect({ left: target.left, top: target.top, width: 0, height: 0 }, frame);
-        panel.style.left = `${box.left}px`;
-        panel.style.top = `${box.top}px`;
-        panel.style.right = 'auto';
-        panel.style.bottom = 'auto';
-        panel.style.transform = 'none';
+        placePanel(panel, this._toOverlayRect({ left: target.left, top: target.top, width: 0, height: 0 }, frame));
         // Scrolling re-places the panel; animating top/bottom would lag behind.
         panel.style.transition = 'opacity 0.2s ease';
         this._mipPlaced = true;
@@ -406,7 +393,6 @@ export class MeasureTool {
         // The panel is fixed in <body> like the overlays; drag math stays in
         // viewport pixels and is mapped when written to the inline style.
         const frame = this._overlayFrame();
-        const start = this._toOverlayRect(rect, frame);
         this._mipDragState = {
             frame,
             pointerId: event.pointerId,
@@ -421,15 +407,15 @@ export class MeasureTool {
         };
 
         this.measureInfoPanel.classList.add('lgv-mip-dragging');
-        this.measureInfoPanel.style.left = `${start.left}px`;
-        this.measureInfoPanel.style.top = `${start.top}px`;
-        this.measureInfoPanel.style.right = 'auto';
-        this.measureInfoPanel.style.bottom = 'auto';
-        this.measureInfoPanel.style.transform = 'none';
+        placePanel(this.measureInfoPanel, this._toOverlayRect(rect, frame));
+        this._listenInfoPanelDrag(true);
+    }
 
-        window.addEventListener('pointermove', this._boundInfoPanelDragMove);
-        window.addEventListener('pointerup', this._boundInfoPanelDragEnd);
-        window.addEventListener('pointercancel', this._boundInfoPanelDragEnd);
+    _listenInfoPanelDrag(on) {
+        const listen = on ? 'addEventListener' : 'removeEventListener';
+        window[listen]('pointermove', this._boundInfoPanelDragMove);
+        window[listen]('pointerup', this._boundInfoPanelDragEnd);
+        window[listen]('pointercancel', this._boundInfoPanelDragEnd);
     }
 
     _handleInfoPanelDragMove(event) {
@@ -449,12 +435,7 @@ export class MeasureTool {
         const top = Math.min(Math.max(margin, state.top + dy), maxTop);
 
         state.lastPosition = { left: Math.round(left), top: Math.round(top) };
-        const position = this._toOverlayRect({ ...state.lastPosition, width: 0, height: 0 }, state.frame || OVERLAY_IDENTITY);
-        this.measureInfoPanel.style.left = `${position.left}px`;
-        this.measureInfoPanel.style.top = `${position.top}px`;
-        this.measureInfoPanel.style.right = 'auto';
-        this.measureInfoPanel.style.bottom = 'auto';
-        this.measureInfoPanel.style.transform = 'none';
+        placePanel(this.measureInfoPanel, this._toOverlayRect({ ...state.lastPosition, width: 0, height: 0 }, state.frame || OVERLAY_IDENTITY));
     }
 
     _handleInfoPanelDragEnd(event) {
@@ -462,9 +443,7 @@ export class MeasureTool {
         if (!state) return;
         if (state.pointerId !== undefined && event.pointerId !== state.pointerId) return;
 
-        window.removeEventListener('pointermove', this._boundInfoPanelDragMove);
-        window.removeEventListener('pointerup', this._boundInfoPanelDragEnd);
-        window.removeEventListener('pointercancel', this._boundInfoPanelDragEnd);
+        this._listenInfoPanelDrag(false);
 
         if (this.measureInfoPanel) {
             this.measureInfoPanel.classList.remove('lgv-mip-dragging');
@@ -484,11 +463,7 @@ export class MeasureTool {
     _resetInfoPanelDockPosition(isTop) {
         if (!this.measureInfoPanel) return;
         this.measureInfoPanel.classList.toggle('lgv-mip-top', !!isTop);
-        this.measureInfoPanel.style.left = '';
-        this.measureInfoPanel.style.top = '';
-        this.measureInfoPanel.style.right = '';
-        this.measureInfoPanel.style.bottom = '';
-        this.measureInfoPanel.style.transform = '';
+        placePanel(this.measureInfoPanel, null);
         this.measureInfoPanel.style.transition = '';
         this._mipViewportPos = null;
         this._mipPlaced = false;
@@ -530,41 +505,9 @@ export class MeasureTool {
         action.click();
     }
 
-    _renderDockedEmpty() {
-        return;
-    }
-
-    _syncDockedPanel() {
-        return;
-    }
-
-    _isDockedPanelVisible() {
-        return false;
-    }
-
-    _updateFloatingPanelVisibility() {
-        if (!this.measureInfoPanel) return;
-        const viewerPanelOpen = !!(
-            this.app
-            && this.app.panel
-            && this.app.options
-            && this.app.options.panelExpanded
-            && !this.app.panel.classList.contains('lgv-hidden')
-        );
-        const hasDockedPanel = !!(this.dockedPanel && this.dockedPanel.isConnected);
-        this.measureInfoPanel.style.display = (
-            this._isDockedPanelVisible()
-            || (viewerPanelOpen && hasDockedPanel)
-        ) ? 'none' : '';
-        this._placeInfoPanel();
-    }
-
     _setMeasureSelection(selection) {
         if (!this.app) return;
         this.app._measureSelection = selection;
-        if (typeof this.app._updateMeasureHeroStrip === 'function') {
-            this.app._updateMeasureHeroStrip(selection);
-        }
     }
 
     buildCssSnippet(data, type) {
@@ -810,10 +753,13 @@ export class MeasureTool {
         const rect = this._toOverlayRect(element.getBoundingClientRect());
         const existingHighlight = this.measureOverlay.querySelector('.lgv-hl');
         if (existingHighlight) existingHighlight.remove();
+        this._appendHighlight(rect);
+    }
 
+    _appendHighlight(box) {
         const highlightEl = document.createElement('div');
         highlightEl.className = 'lgv-hl';
-        highlightEl.style.cssText = `position:absolute;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;border:1px dotted rgba(255,0,255,0.7);pointer-events:none;z-index:9998;box-sizing:border-box;`;
+        highlightEl.style.cssText = `position:absolute;top:${box.top}px;left:${box.left}px;width:${box.width}px;height:${box.height}px;border:1px dotted rgba(255,0,255,0.7);pointer-events:none;z-index:9998;box-sizing:border-box;`;
         this.measureOverlay.appendChild(highlightEl);
     }
 
@@ -850,10 +796,6 @@ export class MeasureTool {
         const toBox = (left, top, width, height) => this._toOverlayRect({ left, top, width, height }, frame);
         const hl = toBox(Math.round(rect2.left), Math.round(rect2.top), Math.round(rect2.width), Math.round(rect2.height));
 
-        const highlightEl = document.createElement('div');
-        highlightEl.className = 'lgv-hl';
-        highlightEl.style.cssText = `position:absolute;top:${hl.top}px;left:${hl.left}px;width:${hl.width}px;height:${hl.height}px;border:1px dotted rgba(255,0,255,0.7);pointer-events:none;z-index:9998;box-sizing:border-box;`;
-
         if (isParentChild) {
             const container = element2.contains(element1) ? element2 : element1;
             const child = element2.contains(element1) ? element1 : element2;
@@ -886,7 +828,7 @@ export class MeasureTool {
                     ${marginBand(mt, `top:0;height:${y(mt)}px;left:${childLeft}px;width:${childWidth}px;`, verticalRule)}
                     ${marginBand(mb, `bottom:0;height:${y(mb)}px;left:${childLeft}px;width:${childWidth}px;`, verticalRule)}
                 </div>`;
-            this.measureOverlay.appendChild(highlightEl);
+            this._appendHighlight(hl);
             return;
         }
 
@@ -908,7 +850,7 @@ export class MeasureTool {
         }
 
         this.measureOverlay.innerHTML = distanceHtml;
-        this.measureOverlay.appendChild(highlightEl);
+        this._appendHighlight(hl);
     }
 
     findClosestPoints(rect1, rect2) {
@@ -1026,21 +968,8 @@ export class MeasureTool {
     }
 
     isPanelElement(element) {
-        let current = element;
-        while (current) {
-            if (current.classList && (
-                current.classList.contains('lgv-panel') ||
-                current.classList.contains('lgv-toggle-btn') ||
-                current.classList.contains('lgv-mode-status') ||
-                current.classList.contains('lgv-measure-tooltip') ||
-                current.classList.contains('lgv-measure-info-panel') ||
-                current.classList.contains('lgv-export-toolbar')
-            )) {
-                return true;
-            }
-            current = current.parentElement;
-        }
-        return false;
+        // A click event's target can also be the document, which has no closest().
+        return !!(element && element.closest && element.closest('.lgv-panel, .lgv-toggle-btn, .lgv-mode-status, .lgv-measure-tooltip, .lgv-measure-info-panel, .lgv-export-toolbar'));
     }
 
     clearMeasurements() {
@@ -1095,8 +1024,5 @@ export class MeasureTool {
         }, 1500);
     }
 
-    _escapeHtml(value) {
-        return escapeHtml(value);
-    }
-
 }
+

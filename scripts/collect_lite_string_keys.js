@@ -24,8 +24,9 @@ const PATTERNS = [
 ];
 
 // Keys used only by code the Lite build drops: Measure's docked empty state
-// (CoreMeasureTool DOCKING = false and its createMeasureStartCta call).
-const FULL_ONLY_KEYS = new Set(['measurePaneReady', 'measurePaneStartHint', 'measureTabCta']);
+// (CoreMeasureTool DOCKING = false and its createMeasureStartCta call) and the
+// default name of an added breakpoint (BreakpointController; Lite uses BreakpointCore).
+const FULL_ONLY_KEYS = new Set(['measurePaneReady', 'measurePaneStartHint', 'measureTabCta', 'bpCustomName']);
 
 function collectLiteStringKeys() {
     const keys = new Set();

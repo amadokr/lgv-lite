@@ -17,7 +17,7 @@ any element, all from one script tag. No extension, no account, no dependencies.
 - Spacing view: padding, radius, child sizes and the gaps between children at once
 - Copy as text: the selected element's measurements (C) or the grid spec with column x positions (panel footer), ready to paste into a prompt or an issue. Only measurements and selectors are copied, never the page text, and nothing leaves the clipboard
 - A compact panel or a bottom dock, keyboard shortcuts, light and dark themes, English and Korean
-- One file with no runtime dependencies, about 147 KiB minified (about 41 KB gzipped)
+- One file with no runtime dependencies, about 143 KiB minified (about 41 KB gzipped)
 
 ## Install
 

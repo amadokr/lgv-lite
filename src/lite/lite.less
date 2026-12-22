@@ -435,6 +435,16 @@
     scrollbar-color: var(--lgv-scroll-thumb) transparent;
 }
 
+// The options (87px) open upward over the list, which is shorter than that with
+// one or two grids: make room so they do not cover the header. A panel at the top
+// keeps that room all the time: growing on open would move the options button from
+// under the pointer. On a very short screen the options scroll instead.
+@lite-options-max: calc(100vh - 210px);
+
+.lgv-lite-panel[data-position^="top"] .lgv-lite-list,
+.lgv-lite-panel:has(.lgv-lite-options[open]) .lgv-lite-list { min-height: min(88px, @lite-options-max); }
+.lgv-lite-panel .lgv-lite-options > div { max-height: @lite-options-max; overflow-y: auto; }
+
 .lgv-lite-group {
     display: flex;
     align-items: center;

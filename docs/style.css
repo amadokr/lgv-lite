@@ -422,6 +422,11 @@ main {
     grid-column: 6/13;
 }
 
+.split>div>p {
+    margin: 12px 0 0;
+    color: var(--sub);
+}
+
 .facts {
     margin: 24px 0 0;
     padding: 0;

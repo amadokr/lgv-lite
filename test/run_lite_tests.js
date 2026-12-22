@@ -954,7 +954,49 @@ async function run() {
         assert(await twice.evaluate(() => viewer.options.show === true), 'A new H press should show the grids again');
         await twice.close();
 
-        // 14. Console API: off by default; with consoleApi, window.__LGV__ reads the
+        // 14. Display options open upward: with one grid the list is shorter than they are,
+        //     and they must not cover the header or breakpoint row, or the dock sheet's tabs.
+        const optionsPage = await context.newPage();
+        const optionLayouts = [
+            ['panel', 'bottom-right', 1440, 900, 'ko'], ['panel', 'bottom-right', 390, 844, 'en'],
+            ['panel', 'top-right', 1440, 900, 'en'], ['panel', 'top-right', 390, 844, 'ko'],
+            ['panel', 'bottom-right', 1440, 260, 'en'],
+            ['dock', 'bottom-right', 1440, 900, 'ko'], ['dock', 'bottom-right', 390, 844, 'en'],
+        ];
+        for (const [view, panelPosition, width, height, locale] of optionLayouts) {
+            for (const breakpoints of [undefined, BREAKPOINTS]) {
+                const where = `${view} ${panelPosition} ${width}x${height} ${locale}${breakpoints ? ' with breakpoints' : ''}`;
+                await optionsPage.setViewportSize({ width, height });
+                pages.set('/options', fixture('/dist/lite/layout-grid-viewer.lite.min.js', { locale, view, panelPosition, panelExpanded: true, grids: DESKTOP.slice(0, 1), breakpoints }));
+                await optionsPage.goto(`${origin}/options`);
+                await optionsPage.evaluate(() => localStorage.clear());
+                await optionsPage.reload();
+                if (view === 'dock' && width < 641) {
+                    await optionsPage.click('.lgv-lite-dock-more');
+                    await optionsPage.click('.lgv-lite-more-menu button >> nth=0');
+                } else if (view === 'dock') await optionsPage.click('.lgv-lite-dock [aria-expanded]');
+                const root = view === 'dock' ? '.lgv-lite-sheet' : '.lgv-lite-panel';
+                const summary = optionsPage.locator(`${root} .lgv-lite-options summary`);
+                const closed = await summary.boundingBox();
+                await summary.click();
+                const open = await summary.boundingBox();
+                near(open.y, closed.y, `Opening the options must not move their button (${where})`);
+                const covered = await optionsPage.evaluate((selector) => {
+                    const box = document.querySelector(`${selector} .lgv-lite-options > div`).getBoundingClientRect();
+                    return ['.lgv-lite-header', '.lgv-lite-bp-row', '.lgv-lite-tabs', '.lgv-lite-sheet-head']
+                        .filter((row) => {
+                            const node = document.querySelector(`${selector} ${row}`);
+                            return node && node.getBoundingClientRect().bottom > box.top + 0.5;
+                        }).join(', ');
+                }, root);
+                assert(!covered, `The open display options cover ${covered} (${where})`);
+                await optionsPage.locator(`${root} .lgv-lite-options input`).first().uncheck();
+                await optionsPage.locator(`${root} .lgv-lite-about`).click({ trial: true });
+            }
+        }
+        await optionsPage.close();
+
+        // 15. Console API: off by default; with consoleApi, window.__LGV__ reads the
         //     same measurements as the copy (no page text), is read-only, and goes away
         //     with its viewer.
         const api = await context.newPage();

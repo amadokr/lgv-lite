@@ -8,7 +8,7 @@ import './lite.less';
 import { Renderer } from '../core/Renderer';
 import { StoreCore as Store } from '../core/Store';
 import { APP_VERSION } from '../core/version';
-import { BreakpointController } from '../core/BreakpointController';
+import { BreakpointCore } from '../core/BreakpointController';
 import { addMissingGrids, cloneGrids, normalizeGridConfigs } from '../core/gridConfig';
 import { gridAppliesToPage, isPageScoped } from '../core/pageScope';
 import { mergeBreakpointSources, resolveAutoBreakpoint } from '../core/breakpointMatch';
@@ -81,7 +81,7 @@ class LayoutGridViewer {
         const features = options.features || {};
         this._features = { measure: features.measure !== false, spacing: features.spacing !== false };
 
-        this._breakpointController = new BreakpointController({
+        this._breakpointController = new BreakpointCore({
             translate: (key) => this._t(key),
             normalizeGrids: (grids) => normalizeGridConfigs(grids),
             cloneGrids,

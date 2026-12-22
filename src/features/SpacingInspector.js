@@ -93,28 +93,22 @@ export class SpacingInspector {
         if (next === this.active) return this.active;
         this.active = next;
         this.note.reset();
+        const listen = next ? 'addEventListener' : 'removeEventListener';
+        document[listen]('mousemove', this._onMove, true);
+        document[listen]('click', this._onClick, true);
+        PRESS_EVENTS.forEach(type => document[listen](type, this._onPress, true));
+        SETTLE_EVENTS.forEach(type => document[listen](type, this._onSettle, true));
+        document[listen]('keydown', this._onKey, true);
+        window[listen]('scroll', this._schedule, true);
+        window[listen]('resize', this._onResize);
         if (next) {
             this.root = document.createElement('div');
             this.root.className = 'lgv-spacing-root';
             this.root.setAttribute('aria-hidden', 'true');
             document.body.appendChild(this.root);
-            document.addEventListener('mousemove', this._onMove, true);
-            document.addEventListener('click', this._onClick, true);
-            PRESS_EVENTS.forEach(type => document.addEventListener(type, this._onPress, true));
-            SETTLE_EVENTS.forEach(type => document.addEventListener(type, this._onSettle, true));
-            document.addEventListener('keydown', this._onKey, true);
-            window.addEventListener('scroll', this._schedule, true);
-            window.addEventListener('resize', this._onResize);
             this._cursor = document.body.style.cursor;
             document.body.style.cursor = 'crosshair';
         } else {
-            document.removeEventListener('mousemove', this._onMove, true);
-            document.removeEventListener('click', this._onClick, true);
-            PRESS_EVENTS.forEach(type => document.removeEventListener(type, this._onPress, true));
-            SETTLE_EVENTS.forEach(type => document.removeEventListener(type, this._onSettle, true));
-            document.removeEventListener('keydown', this._onKey, true);
-            window.removeEventListener('scroll', this._schedule, true);
-            window.removeEventListener('resize', this._onResize);
             clearTimeout(this._resetTimer);
             if (this._frame) cancelAnimationFrame(this._frame);
             this._frame = 0;

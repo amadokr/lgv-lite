@@ -24,7 +24,9 @@ function normalizeBreakpointLabel(value, fallback) {
         .slice(0, MAX_LABEL_LENGTH) || fallback;
 }
 
-export class BreakpointController {
+// What both editions use. Lite imports BreakpointCore directly, so the Full-only
+// methods below stay out of its bundle.
+export class BreakpointCore {
     constructor({ translate, normalizeGrids, cloneGrids, resolveWidth } = {}) {
         this._translate = typeof translate === 'function' ? translate : (key) => key;
         this._normalizeGrids = typeof normalizeGrids === 'function' ? normalizeGrids : (grids) => grids;
@@ -118,34 +120,6 @@ export class BreakpointController {
         return (Array.isArray(breakpoints) ? breakpoints : []).find(bp => bp.id === id) || null;
     }
 
-    add(state, payload = {}, gridsSnapshot = null) {
-        const breakpoints = Array.isArray(state && state.breakpoints) ? state.breakpoints : [];
-        if (breakpoints.length >= MAX_BREAKPOINTS) return { ok: false, breakpoint: null };
-        const used = new Set(breakpoints.map(bp => bp.id));
-        const label = normalizeBreakpointLabel(payload.label || this._translate('bpCustomName'), this._translate('bpCustomName'));
-        let id = this.normalizeId(payload.id || label, 'breakpoint');
-        let suffix = 2;
-        while (used.has(id)) {
-            id = `${this.normalizeId(label, 'breakpoint')}-${suffix}`;
-            suffix += 1;
-        }
-        const breakpoint = {
-            id,
-            label,
-            width: Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, Math.round(Number(payload.width) || this._resolveWidth() || FALLBACK_WIDTH))),
-            grids: gridsSnapshot,
-            updatedAt: new Date().toISOString(),
-        };
-        const minWidth = normalizeMinWidth(payload.minWidth);
-        if (minWidth !== undefined) breakpoint.minWidth = minWidth;
-        return {
-            ok: true,
-            breakpoint,
-            breakpoints: breakpoints.concat(breakpoint),
-            activeBreakpointId: breakpoint.id,
-        };
-    }
-
     save(state, id, payload = {}, gridsSnapshot = null) {
         const breakpoints = Array.isArray(state && state.breakpoints) ? state.breakpoints : [];
         const current = this.find(breakpoints, id);
@@ -179,18 +153,5 @@ export class BreakpointController {
             activeBreakpointId: bp.id,
         };
     }
-
-    remove(state, id) {
-        const breakpoints = Array.isArray(state && state.breakpoints) ? state.breakpoints : [];
-        const activeBreakpointId = state && state.activeBreakpointId;
-        if (DEFAULT_BREAKPOINT_IDS.includes(id)) {
-            return { ok: false, breakpoints, activeBreakpointId };
-        }
-        const filtered = breakpoints.filter(bp => bp.id !== id);
-        return {
-            ok: filtered.length !== breakpoints.length,
-            breakpoints: filtered,
-            activeBreakpointId: activeBreakpointId === id ? '' : activeBreakpointId,
-        };
-    }
 }
+

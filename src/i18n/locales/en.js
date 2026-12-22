@@ -24,7 +24,6 @@ export const EN_STRINGS = {
     bpMobile: 'Mobile',
     bpTablet: 'Tablet',
     bpDesktop: 'Desktop',
-    bpCustomName: 'Custom',
     statusBreakpointApplied: 'Breakpoint applied',
     clipboardCopied: 'Copied to clipboard.',
     measureMode: 'Measure Mode (M)',

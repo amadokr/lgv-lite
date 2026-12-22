@@ -1,11 +1,4 @@
-export const ERROR_CODES = Object.freeze({
-    E_STORAGE_LOAD: 'E_STORAGE_LOAD',
-    E_STORAGE_SAVE: 'E_STORAGE_SAVE',
-    E_SHARE_LINK: 'E_SHARE_LINK',
-    E_CLIPBOARD_WRITE: 'E_CLIPBOARD_WRITE',
-    E_CONFIG_APPLY: 'E_CONFIG_APPLY',
-    E_CONFIG_IMPORT: 'E_CONFIG_IMPORT',
-    E_CONFIG_EXPORT: 'E_CONFIG_EXPORT',
-    E_PRESET_APPLY: 'E_PRESET_APPLY',
-    E_FEATURE_UNAVAILABLE: 'E_FEATURE_UNAVAILABLE',
-});
+// Separate constants so a build that only stores settings (Lite) skips the rest.
+export const E_STORAGE_LOAD = 'E_STORAGE_LOAD';
+export const E_STORAGE_SAVE = 'E_STORAGE_SAVE';
+

@@ -155,12 +155,25 @@
     --lgv-card-shadow-open: 0 4px 14px rgba(17,21,28,0.06);
 }
 
+& when (@lgv-edition = full) {
 :host(.lgv) .lgv-root, .lgv-root, :root, .lgv-theme-dark {
     .lgv-tokens-dark();
 }
 
 :host(.lgv) .lgv-theme-light, .lgv-theme-light {
     .lgv-tokens-light();
+}
+}
+
+// Lite puts its UI in <body>, never in a shadow root.
+& when (@lgv-edition = lite) {
+.lgv-root, :root, .lgv-theme-dark {
+    .lgv-tokens-dark();
+}
+
+.lgv-theme-light {
+    .lgv-tokens-light();
+}
 }
 
 /* Grid overlay */
@@ -176,6 +189,7 @@
                 justify-content: center;
                 overflow: hidden;
             }
+            & when (@lgv-edition = full) {
             .layout-grid {
                 height: 100%;
                 width: 100%;
@@ -183,4 +197,5 @@
             .layout-grid.centered {
                 margin-left: auto;
                 margin-right: auto;
+            }
             }

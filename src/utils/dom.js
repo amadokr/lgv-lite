@@ -1,12 +1,3 @@
-export function escapeHtml(value) {
-    return String(value === undefined || value === null ? '' : value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
 // Coalesces rapid-fire calls into one per animation frame, with a background-tab fallback.
 export function rafThrottle(fn) {
     let frameId = null;

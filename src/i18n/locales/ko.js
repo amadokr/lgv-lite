@@ -24,7 +24,6 @@ export const KO_STRINGS = {
     bpMobile: '모바일',
     bpTablet: '태블릿',
     bpDesktop: '데스크탑',
-    bpCustomName: '사용자 정의',
     statusBreakpointApplied: '브레이크포인트를 적용했습니다',
     clipboardCopied: '클립보드에 복사되었습니다.',
     measureMode: '측정 모드 (M)',
