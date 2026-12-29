@@ -6,6 +6,15 @@ Lite stays small on purpose. The minified bundle must stay under `LITE_BUDGET_BY
 
 Last reviewed: 2026-12-29.
 
+## Now
+
+- The latest source changes are not in `docs/lgv-lite.js` or the ZIP yet. Until the release rebuilds them, the project page and the `@main` snippet serve the older bundle, where C with nothing selected still announces `promptCopyEmpty`.
+- Open decisions:
+  - **Version** of the first release: 0.8.22, as the files say now, or 0.9.0 or 1.0.0 (see [First release](#1-first-release)).
+  - **npm**: publish or not. The typings need a fix first (see [Release and packaging](#2-release-and-packaging)).
+  - **Web fonts**: keep Google Fonts, make them optional, or drop them (see [Privacy and strict pages](#4-privacy-and-strict-pages)).
+- The manual checks in [Testing](#6-testing-deferred) are still open.
+
 ## 1. First release
 
 Everything in [CHANGELOG.md](CHANGELOG.md) is still under **Unreleased**, and the repository has no tag or GitHub release yet. The install snippet on the project page loads `…/lgv-lite@main/docs/lgv-lite.js`, so every push to `main` reaches the pages that use it.
