@@ -27,7 +27,7 @@ Everything in [CHANGELOG.md](CHANGELOG.md) is still under **Unreleased**, and th
 
 ## 3. Quality
 
-- **Unit tests for pure modules.** Every check is end to end, in one Playwright script of about 1,100 lines. Fast `node:test` tests for `breakpointMatch`, `pageScope`, `gridConfig`, `parseScrubInput` and `columnRects` would run without a browser. The sources use extensionless imports (`./Store`), so Node needs a small resolve hook or `.js` extensions.
+- **Unit tests for pure modules.** Apart from a few checks of the bundle and the translation key collector, the tests are end to end, in one Playwright script of about 1,100 lines. Fast `node:test` tests for `breakpointMatch`, `pageScope`, `gridConfig`, `parseScrubInput` and `columnRects` would run without a browser. The sources use extensionless imports (`./Store`), so Node needs a small resolve hook or `.js` extensions.
 - **Start-up announcements.** The first render calls `setShowGrid()`, and `applyBreakpoint()` when a breakpoint matches, so every page load announces "Grids shown" or "Breakpoint applied" to screen readers. Check with VoiceOver and NVDA, and stay quiet during start-up.
 - **Clicks in Measure mode.** Measure calls `preventDefault()` on clicks. That stops plain links, but the page's own click handlers still run, so a single-page-app link can navigate while measuring. The spacing view already stops these events; check whether Measure should do the same.
 - **Ignored breakpoint keys.** In the object form of `breakpoints`, keys other than `mobile`, `tablet`, `desktop` and `items` are dropped without a message (the README says so). Warn in the console, or accept any key.
@@ -46,7 +46,7 @@ Each needs an issue and a size check first.
 
 ## 6. Testing (deferred)
 
-Testing is deferred to the release. The latest changes, including the "nothing to copy" message and the CI action update, were checked without a browser. Before tagging, run:
+Manual testing is deferred to the release. The automated suite passed in CI for the latest changes, including the "nothing to copy" message and the CI action update, in all three browsers. Before tagging, run:
 
 - `npm test`, `LITE_BROWSER=firefox npm run test:run`, `LITE_BROWSER=webkit npm run test:run` and `npm pack --dry-run`.
 - CI on `main`: all three browsers pass, with no Node.js 20 deprecation warning.
