@@ -137,7 +137,7 @@ Current Chrome, Edge, Firefox and Safari. CI runs the tests in Chromium, Firefox
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks a change needs, [CHANGELOG.md](CHANGELOG.md) for what changed, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Releases follow [RELEASING.md](RELEASING.md).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks a change needs, [CHANGELOG.md](CHANGELOG.md) for what changed, [ROADMAP.md](ROADMAP.md) for what is planned, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Releases follow [RELEASING.md](RELEASING.md).
 
 ## License
 
