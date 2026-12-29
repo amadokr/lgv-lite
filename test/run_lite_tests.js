@@ -1,4 +1,4 @@
-// Lite edition contracts (`npm run test:lite`): single small bundle, grid
+// Lite edition contracts (`npm test`): single small bundle, grid
 // geometry, viewport-width breakpoints, panel editing, shortcuts, Measure, and
 // storage shared with Full (Full's `autoBreakpoint` uses the same rule).
 // Needs the dist/lite build; the Full check runs when dist/pro exists too.
@@ -108,7 +108,7 @@ async function waitForBreakpoint(page, id) {
 }
 
 async function run() {
-    assert(fs.existsSync(LITE_ENTRY), 'dist/lite build missing — run npm run build:lite');
+    assert(fs.existsSync(LITE_ENTRY), 'dist/lite build missing — run npm run build');
     const hasFull = fs.existsSync(PRO_ENTRY);
     if (!hasFull && process.env.LITE_REQUIRE_FULL) throw new Error('dist/pro build missing — run npm run build:pro');
 
