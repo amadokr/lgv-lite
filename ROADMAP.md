@@ -18,7 +18,7 @@ Everything in [CHANGELOG.md](CHANGELOG.md) is still under **Unreleased**, and th
 
 ## 2. Release and packaging
 
-- **Reproducible generated files.** No script in this repository writes `docs/lgv-lite.js` or the ZIP, and the Release workflow attaches the committed ZIP as it is. A script such as `npm run build:docs` that copies the bundle and writes the ZIP with fixed timestamps would let anyone rebuild them. CI could then fail when the committed copies differ from a fresh build.
+- **Reproducible generated files.** No script in this repository writes `docs/lgv-lite.js` or the ZIP, and the Release workflow attaches the committed ZIP as it is. The committed bundle already differs from what CI builds from the same source: 142.8 KiB against 142.2 KiB on `main`. A script such as `npm run build:docs` that copies the bundle and writes the ZIP with fixed timestamps would let anyone rebuild them. CI could then fail when the committed copies differ from a fresh build.
 - **npm.** Decide whether to publish `layout-grid-viewer-lite`. Before publishing:
   - The UMD bundle exports the class itself (`module.exports = LayoutGridViewer`), but `types/lite.d.ts` also declares a named export. `import { LayoutGridViewer } from 'layout-grid-viewer-lite'` type-checks and does not exist at runtime. Change the typings to `export =`, or add the named export to the bundle.
   - `types/lite.d.ts` calls the module `layout-grid-viewer/lite`, its path in the source tree.
