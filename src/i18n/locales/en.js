@@ -68,6 +68,7 @@ export const EN_STRINGS = {
     promptCopy: 'Copy',
     promptCopyGrid: 'Copy grid spec',
     promptCopyGridShort: 'Copy spec',
+    promptCopyEmpty: 'Nothing to copy. Select an element first.',
     gridsEmptyTitle: 'No grids yet',
     gridSummaryColumns: '{count} cols',
     gridVisibility: 'Grid visibility',

@@ -243,6 +243,11 @@ async function run() {
         assert(await page.evaluate(() => viewer.measureTool.measureMode && !!document.querySelector('.lgv-measure-overlay')), 'M should start Measure');
         // Measure registers its click listener on the next task.
         await settle(page);
+        // C before anything is selected copies nothing and says so in words, not with the string's key.
+        await page.keyboard.press('c');
+        await page.waitForFunction(() => viewer._t('promptCopyEmpty') !== 'promptCopyEmpty'
+            && viewer._statusEl.textContent === viewer._t('promptCopyEmpty'), null, { timeout: 2000 })
+            .catch(() => { throw new Error('C without a selection should announce that there is nothing to copy'); });
         const cardBox = await page.locator('#c1').boundingBox();
         const cardCenter = { x: cardBox.x + cardBox.width / 2, y: cardBox.y + cardBox.height / 2 };
         await page.mouse.click(cardCenter.x, cardCenter.y);

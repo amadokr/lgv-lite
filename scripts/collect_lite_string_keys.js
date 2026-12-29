@@ -16,12 +16,28 @@ const SOURCES = [
 const PATTERNS = [
     /\b_?t[f]?\(\s*'([A-Za-z0-9_]+)'/g,
     /_?translate\(\s*'([A-Za-z0-9_]+)'/g,
-    // Ternaries such as _t(on ? 'statusMeasureOn' : 'statusMeasureOff').
-    /\b_?t\([^()']*\?\s*'([A-Za-z0-9_]+)'/g,
-    /\b_?t\([^()']*\?\s*'[A-Za-z0-9_]+'\s*:\s*'([A-Za-z0-9_]+)'/g,
     /\b(?:labelKey|shortKey):\s*'([A-Za-z0-9_]+)'/g,
     /^\s+(?:columns|rows|line|grid|element|'safe-area'):\s*'(type[A-Za-z]+)'/gm,
 ];
+
+// Ternaries inside a t() call, nested ones too: a quoted name after `?` or `:`
+// counts as a key, as in _t(copied ? 'clipboardCopied' : copied === null ? 'promptCopyEmpty' : 'clipboardCopyFailed').
+// A key missed here is silently left out of the bundle, so the UI would show its name.
+function ternaryKeys(source) {
+    const keys = [];
+    for (const call of source.matchAll(/\b_?tf?\(/g)) {
+        const start = call.index + call[0].length;
+        let depth = 1;
+        let end = start;
+        while (end < source.length && depth) {
+            const char = source[end++];
+            if (char === '(') depth += 1;
+            else if (char === ')') depth -= 1;
+        }
+        for (const match of source.slice(start, end - 1).matchAll(/[?:]\s*'([A-Za-z0-9_]+)'/g)) keys.push(match[1]);
+    }
+    return keys;
+}
 
 // Keys used only by code the Lite build drops: Measure's docked empty state
 // (CoreMeasureTool DOCKING = false and its createMeasureStartCta call) and the
@@ -35,6 +51,7 @@ function collectLiteStringKeys() {
         PATTERNS.forEach((pattern) => {
             for (const match of source.matchAll(pattern)) keys.add(match[1]);
         });
+        ternaryKeys(source).forEach(key => keys.add(key));
     });
     return Array.from(keys).filter(key => !FULL_ONLY_KEYS.has(key)).sort();
 }
