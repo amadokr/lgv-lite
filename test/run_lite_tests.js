@@ -1,4 +1,4 @@
-// Lite edition contracts (`npm run test:lite`): single small bundle, grid
+// Lite edition contracts (`npm test`): single small bundle, grid
 // geometry, viewport-width breakpoints, panel editing, shortcuts, Measure, and
 // storage shared with Full (Full's `autoBreakpoint` uses the same rule).
 // Needs the dist/lite build; the Full check runs when dist/pro exists too.
@@ -8,7 +8,7 @@ const http = require('http');
 const path = require('path');
 const playwright = require('playwright');
 const { PNG } = require('pngjs');
-const { collectLiteStringKeys, KEY_FILE } = require('../scripts/collect_lite_string_keys');
+const { collectLiteStringKeys, ternaryKeys, KEY_FILE } = require('../scripts/collect_lite_string_keys');
 
 const ROOT = path.join(__dirname, '..');
 const LITE_ENTRY = path.join(ROOT, 'dist/lite/layout-grid-viewer.lite.min.js');
@@ -108,7 +108,7 @@ async function waitForBreakpoint(page, id) {
 }
 
 async function run() {
-    assert(fs.existsSync(LITE_ENTRY), 'dist/lite build missing — run npm run build:lite');
+    assert(fs.existsSync(LITE_ENTRY), 'dist/lite build missing — run npm run build');
     const hasFull = fs.existsSync(PRO_ENTRY);
     if (!hasFull && process.env.LITE_REQUIRE_FULL) throw new Error('dist/pro build missing — run npm run build:pro');
 
@@ -123,6 +123,19 @@ async function run() {
         JSON.stringify(listed) === JSON.stringify(collected),
         'src/lite/string-keys.json is stale — run node scripts/collect_lite_string_keys.js --write'
     );
+    // The list comes from the collector, so the check above cannot catch a collector
+    // mistake. Its ternary scan is checked against fixed answers instead: nested
+    // branches, a parenthesized condition, parentheses inside strings, an escaped quote.
+    [
+        ["_t(copied ? 'a' : copied === null ? 'b' : 'c')", 'a,b,c'],
+        ["t((on || hover) ? 'a' : 'b')", 'a,b'],
+        ["tf('x', { s: ')', n: on ? 'a' : 'b' })", 'a,b'],
+        ["tf('x', { s: '(' }) + other(on ? 'c' : 'd')", ''],
+        ["t(on ? 'a' : 'b', { s: 'it\\'s (' }) + other(x ? 'c' : 'd')", 'a,b'],
+    ].forEach(([code, expected]) => {
+        const found = ternaryKeys(code).join();
+        assert(found === expected, `Key collector: ${code} should give [${expected}], got [${found}]`);
+    });
     const liteSource = fs.readFileSync(LITE_ENTRY, 'utf8');
     assert(!liteSource.includes('shortcutCommandPaletteSpoken'), 'Lite bundle must not include the full translation table');
 
@@ -243,6 +256,11 @@ async function run() {
         assert(await page.evaluate(() => viewer.measureTool.measureMode && !!document.querySelector('.lgv-measure-overlay')), 'M should start Measure');
         // Measure registers its click listener on the next task.
         await settle(page);
+        // C before anything is selected copies nothing and says so in words, not with the string's key.
+        await page.keyboard.press('c');
+        await page.waitForFunction(() => viewer._t('promptCopyEmpty') !== 'promptCopyEmpty'
+            && viewer._statusEl.textContent === viewer._t('promptCopyEmpty'), null, { timeout: 2000 })
+            .catch(() => { throw new Error('C without a selection should announce that there is nothing to copy'); });
         const cardBox = await page.locator('#c1').boundingBox();
         const cardCenter = { x: cardBox.x + cardBox.width / 2, y: cardBox.y + cardBox.height / 2 };
         await page.mouse.click(cardCenter.x, cardCenter.y);

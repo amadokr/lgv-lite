@@ -44,7 +44,7 @@ The build writes `dist/lite/layout-grid-viewer.lite.min.js`. Load it on the page
 </script>
 ```
 
-Load the script only on development or staging pages. Settings changed in the panel are saved in `localStorage` for that site.
+Load the script only on development or staging pages. Settings changed in the panel are saved in `localStorage` for that site. The script loads its panel fonts (Inter, IBM Plex Sans KR, JetBrains Mono) from Google Fonts and falls back to system fonts when that request is blocked.
 
 ## Shortcuts
 
@@ -65,7 +65,8 @@ The keys also work on a Korean two-set keyboard layout.
 | Option | Default | Description |
 |---|---|---|
 | `grids` | `[]` | Grids to show when no breakpoint applies |
-| `breakpoints` | — | `{ id: { label, width, minWidth, grids } }` |
+| `show` | `true` | Whether grids are visible on the first visit; later the user's choice is kept |
+| `breakpoints` | — | `{ mobile, tablet, desktop }`, each `{ label, width, minWidth, grids }`. For other ids, pass an array of `{ id, label, width, minWidth, grids }` (or put it in `items`); other keys are ignored |
 | `autoBreakpoint` | `true` when `breakpoints` is set | Switch breakpoints by viewport width |
 | `activeBreakpointId` | — | Breakpoint to start on |
 | `view` | `'panel'` | `'panel'` or `'dock'` for the first visit; later the user's choice is kept |
@@ -74,6 +75,7 @@ The keys also work on a Korean two-set keyboard layout.
 | `locale` | `'system'` | `'en'`, `'ko'` or `'system'` |
 | `theme` | `'system'` | `'light'`, `'dark'` or `'system'` |
 | `showGuideLabels` | `true` | Show coordinate labels on line grids |
+| `features` | `{ measure: true, spacing: true }` | Set `measure` or `spacing` to `false` to leave out Measure mode or the spacing view |
 | `consoleApi` | `false` | Install `window.__LGV__` for test runners and the console (see below) |
 
 The full option and method types are in [`types/lite.d.ts`](types/lite.d.ts).
@@ -135,7 +137,7 @@ Current Chrome, Edge, Firefox and Safari. CI runs the tests in Chromium, Firefox
 
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks a change needs, [CHANGELOG.md](CHANGELOG.md) for what changed, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Releases follow [RELEASING.md](RELEASING.md).
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks a change needs, [CHANGELOG.md](CHANGELOG.md) for what changed, [ROADMAP.md](ROADMAP.md) for what is planned, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Releases follow [RELEASING.md](RELEASING.md).
 
 ## License
 

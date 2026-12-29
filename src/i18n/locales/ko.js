@@ -68,6 +68,7 @@ export const KO_STRINGS = {
     promptCopy: '복사',
     promptCopyGrid: '그리드 규격 복사',
     promptCopyGridShort: '규격 복사',
+    promptCopyEmpty: '복사할 요소가 없습니다. 먼저 요소를 선택하세요.',
     gridsEmptyTitle: '그리드가 없습니다',
     gridSummaryColumns: '{count}열',
     gridVisibility: '그리드 표시',
