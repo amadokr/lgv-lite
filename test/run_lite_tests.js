@@ -8,7 +8,7 @@ const http = require('http');
 const path = require('path');
 const playwright = require('playwright');
 const { PNG } = require('pngjs');
-const { collectLiteStringKeys, KEY_FILE } = require('../scripts/collect_lite_string_keys');
+const { collectLiteStringKeys, ternaryKeys, KEY_FILE } = require('../scripts/collect_lite_string_keys');
 
 const ROOT = path.join(__dirname, '..');
 const LITE_ENTRY = path.join(ROOT, 'dist/lite/layout-grid-viewer.lite.min.js');
@@ -123,6 +123,19 @@ async function run() {
         JSON.stringify(listed) === JSON.stringify(collected),
         'src/lite/string-keys.json is stale — run node scripts/collect_lite_string_keys.js --write'
     );
+    // The list comes from the collector, so the check above cannot catch a collector
+    // mistake. Its ternary scan is checked against fixed answers instead: nested
+    // branches, a parenthesized condition, parentheses inside strings, an escaped quote.
+    [
+        ["_t(copied ? 'a' : copied === null ? 'b' : 'c')", 'a,b,c'],
+        ["t((on || hover) ? 'a' : 'b')", 'a,b'],
+        ["tf('x', { s: ')', n: on ? 'a' : 'b' })", 'a,b'],
+        ["tf('x', { s: '(' }) + other(on ? 'c' : 'd')", ''],
+        ["t(on ? 'a' : 'b', { s: 'it\\'s (' }) + other(x ? 'c' : 'd')", 'a,b'],
+    ].forEach(([code, expected]) => {
+        const found = ternaryKeys(code).join();
+        assert(found === expected, `Key collector: ${code} should give [${expected}], got [${found}]`);
+    });
     const liteSource = fs.readFileSync(LITE_ENTRY, 'utf8');
     assert(!liteSource.includes('shortcutCommandPaletteSpoken'), 'Lite bundle must not include the full translation table');
 
